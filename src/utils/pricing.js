@@ -9,18 +9,19 @@ export const getCuttingCost = (pricing, quantity, thickness) => {
 }
 
 // Works out slab cost, cutting, markup and VAT for one job.
+// Every cost is ex-VAT; VAT is added once, to the subtotal.
 export const calculateJob = (pricing, { slabName, finish, thickness, quantity }) => {
   const slab = pricing.slabs.find((s) => s.name === slabName)
   const prices = slab?.finishes[finish]
   const pricePerM2 = prices ? (thickness === '30mm' ? prices.price30mm : prices.price20mm) : 0
   const qty = Number(quantity) || 0
 
-  const slabCostIncVat = pricePerM2 * pricing.slabAreaM2 * qty * (1 + pricing.vatRate)
+  const slabCost = pricePerM2 * pricing.slabAreaM2 * qty
   const cuttingCost = getCuttingCost(pricing, qty, thickness)
-  const subtotal = slabCostIncVat + cuttingCost + pricing.markup
+  const subtotal = slabCost + cuttingCost + pricing.markup
 
   return {
-    slabCostIncVat,
+    slabCost,
     cuttingCost,
     markup: pricing.markup,
     subtotal,
