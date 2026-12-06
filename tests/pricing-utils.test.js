@@ -40,36 +40,42 @@ test('cutting cost: accepts a quantity typed as a string', () => {
   assert.equal(getCuttingCost(pricing, '3', '20mm'), 1600)
 })
 
-test('job total matches the original hardcoded calculation', () => {
-  // 137.5 * 5.12 * 2 * 1.2 = 1689.60; + cutting 1300 + markup 200 = 3189.60 subtotal
+test('job total: VAT is added once, to the subtotal', () => {
+  // slab 137.5 * 5.12 * 2 = 1408 ex VAT; + cutting 1300 + markup 200 = 2908 subtotal
   const job = calculateJob(pricing, { slabName: 'Arctic', finish: 'Polished', thickness: '20mm', quantity: 2 })
-  close(job.slabCostIncVat, 1689.6)
+  close(job.slabCost, 1408)
   close(job.cuttingCost, 1300)
-  close(job.subtotal, 3189.6)
-  close(job.vat, 637.92)
-  close(job.total, 3827.52)
+  close(job.subtotal, 2908)
+  close(job.vat, 581.6)
+  close(job.total, 3489.6)
+})
+
+test('single 20mm Arctic slab: total is 2164.80 (not double-taxed)', () => {
+  // 137.5 * 5.12 = 704 + cutting 900 + markup 200 = 1804; x 1.2 = 2164.80
+  const job = calculateJob(pricing, { slabName: 'Arctic', finish: 'Polished', thickness: '20mm', quantity: 1 })
+  close(job.total, 2164.8)
 })
 
 test('30mm uses the 30mm price and cutting table', () => {
   const job = calculateJob(pricing, { slabName: 'Arctic', finish: 'Polished', thickness: '30mm', quantity: 1 })
-  close(job.slabCostIncVat, 166.6 * 5.12 * 1.2)
+  close(job.slabCost, 166.6 * 5.12)
   assert.equal(job.cuttingCost, 1200)
 })
 
 test('velluto finish has its own price', () => {
   const job = calculateJob(pricing, { slabName: 'Taj Mahal', finish: 'Velluto', thickness: '20mm', quantity: 1 })
-  close(job.slabCostIncVat, 152.7 * 5.12 * 1.2)
+  close(job.slabCost, 152.7 * 5.12)
 })
 
 test('unknown material charges only cutting and markup', () => {
   const job = calculateJob(pricing, { slabName: 'Nope', finish: 'Polished', thickness: '20mm', quantity: 1 })
-  assert.equal(job.slabCostIncVat, 0)
+  assert.equal(job.slabCost, 0)
   close(job.total, (900 + 200) * 1.2)
 })
 
 test('zero quantity charges no slab cost and no cutting, but keeps markup', () => {
   const job = calculateJob(pricing, { slabName: 'Arctic', finish: 'Polished', thickness: '20mm', quantity: 0 })
-  assert.equal(job.slabCostIncVat, 0)
+  assert.equal(job.slabCost, 0)
   assert.equal(job.cuttingCost, 0)
   close(job.total, 200 * 1.2)
 })
