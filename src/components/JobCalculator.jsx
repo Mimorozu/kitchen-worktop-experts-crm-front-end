@@ -116,7 +116,7 @@ function JobCalculatorForm({ lead, pricing }) {
 
       <div className="calc-summary">
         <div className="calc-summary-row">
-          <span>Slab cost</span>
+          <span>Slab cost (ex. VAT)</span>
           <span>{currency(slabCost)}</span>
         </div>
         <div className="calc-summary-row">
