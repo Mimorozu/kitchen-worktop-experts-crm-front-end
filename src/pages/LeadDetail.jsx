@@ -4,8 +4,18 @@ import { getLead, updateLead, deleteLead, addLeadActivity, uploadLeadPhoto, dele
 import Navbar from '../components/Navbar'
 import JobCalculator from '../components/JobCalculator'
 import SelectedMaterialField from '../components/SelectedMaterialField'
-import { logout } from '../api/auth'
+import { logout, errorMessage } from '../api/auth'
 import { STATUSES, SOURCES } from '../constants'
+import { generateInvoicePdf } from '../utils/generateInvoicePdf'
+
+// Statuses where the job checklist applies (the lead is booked)
+const JOB_STATUSES = ['Booked', 'Fitted', 'Invoiced']
+const CHECKLIST = [
+  { name: 'orderPlaced', label: 'Order placed' },
+  { name: 'slabReceived', label: 'Slab received' },
+  { name: 'templateDone', label: 'Template done' },
+  { name: 'cuttingDone', label: 'Cutting done' }
+]
 
 const formatDateTime = (iso) =>
   new Date(iso).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
@@ -31,6 +41,12 @@ const buildForm = (data) => ({
   notes: data.notes || '',
   status: data.status || 'New',
   quoteValue: data.quoteValue || '',
+  lostReason: data.lostReason || '',
+  paidAt: data.paidAt ? data.paidAt.slice(0, 10) : '',
+  orderPlaced: Boolean(data.orderPlaced),
+  slabReceived: Boolean(data.slabReceived),
+  templateDone: Boolean(data.templateDone),
+  cuttingDone: Boolean(data.cuttingDone),
   followUpDate: data.followUpDate || '',
   warehouseVisitDate: data.warehouseVisitDate || '',
   selectedMaterial: data.selectedMaterial || '',
@@ -77,14 +93,30 @@ export default function LeadDetail() {
   const handleDropdownChange = async (e) => {
     const { name, value } = e.target
     const prevValue = form[name]
+    setError('')
     setForm((f) => ({ ...f, [name]: value }))
     setLead((l) => ({ ...l, [name]: value }))
     try {
-      await updateLead(id, { [name]: value })
-    } catch {
+      const updated = await updateLead(id, { [name]: value })
+      setLead((l) => ({ ...l, ...updated }))
+    } catch (err) {
       setForm((f) => ({ ...f, [name]: prevValue }))
       setLead((l) => ({ ...l, [name]: prevValue }))
-      setError(`Failed to update ${name}`)
+      setError(errorMessage(err, `Failed to update ${name}`))
+    }
+  }
+
+  // Checklist ticks save straight away, like the dropdowns
+  const handleChecklistToggle = async (name) => {
+    const next = !form[name]
+    setForm((f) => ({ ...f, [name]: next }))
+    setLead((l) => ({ ...l, [name]: next }))
+    try {
+      await updateLead(id, { [name]: next })
+    } catch (err) {
+      setForm((f) => ({ ...f, [name]: !next }))
+      setLead((l) => ({ ...l, [name]: !next }))
+      setError(errorMessage(err, 'Failed to update the checklist'))
     }
   }
 
@@ -95,8 +127,8 @@ export default function LeadDetail() {
       setLead((l) => ({ ...l, ...updated }))
       setForm(buildForm(updated))
       setEditing(false)
-    } catch {
-      setError('Failed to save changes')
+    } catch (err) {
+      setError(errorMessage(err, 'Failed to save changes'))
     } finally {
       setSaving(false)
     }
@@ -162,7 +194,7 @@ export default function LeadDetail() {
   }
 
   if (loading) return <p className="loading">Loading...</p>
-  if (error) return <p className="error">{error}</p>
+  if (!lead && error) return <p className="error">{error}</p>
 
   return (
     <div>
@@ -319,9 +351,27 @@ export default function LeadDetail() {
         </div>
 
         <div className="form-group">
-          <label>Quote Value (£)</label>
-          <input name="quoteValue" type="number" value={form.quoteValue} onChange={handleChange} disabled={!editing} />
+          <label>Quote Value (£, inc. VAT){lead.quoteLockedAt ? ' · locked' : ''}</label>
+          <input
+            name="quoteValue"
+            type="number"
+            value={form.quoteValue}
+            onChange={handleChange}
+            disabled={!editing || Boolean(lead.quoteLockedAt)}
+          />
         </div>
+
+        <div className="form-group">
+          <label>Full payment received</label>
+          <input name="paidAt" type="date" value={form.paidAt} onChange={handleChange} disabled={!editing} />
+        </div>
+
+        {form.status === 'Lost' && (
+          <div className="form-group form-group-full">
+            <label>Reason lost</label>
+            <input name="lostReason" value={form.lostReason} onChange={handleChange} disabled={!editing} />
+          </div>
+        )}
 
         <div className="form-group">
           <label>Supplier Warehouse Visit</label>
@@ -344,6 +394,36 @@ export default function LeadDetail() {
         </div>
         </div>
 
+        {JOB_STATUSES.includes(form.status) && (
+          <>
+            <h2 className="form-section-title">Job</h2>
+            <div className="checklist">
+              {CHECKLIST.map((item) => (
+                <label key={item.name} className="checklist-item">
+                  <input
+                    type="checkbox"
+                    checked={form[item.name]}
+                    onChange={() => handleChecklistToggle(item.name)}
+                  />
+                  {item.label}
+                </label>
+              ))}
+            </div>
+            {lead.invoiceNumber ? (
+              <div className="invoice-block">
+                <span>Invoice {lead.invoiceNumber}</span>
+                <button type="button" className="export-quote-btn" onClick={() => generateInvoicePdf(lead)}>
+                  Download invoice (PDF)
+                </button>
+              </div>
+            ) : (
+              form.status === 'Fitted' && (
+                <p className="activity-empty">Set the status to Invoiced to issue the invoice number.</p>
+              )
+            )}
+          </>
+        )}
+
         {error && <p className="error">{error}</p>}
 
         <div className="form-actions">
@@ -365,7 +445,20 @@ export default function LeadDetail() {
       </div>
 
       <div className="detail-sidebar">
-        <JobCalculator lead={lead} />
+        <JobCalculator
+          lead={lead}
+          quoteLocked={Boolean(lead.quoteLockedAt)}
+          onUseQuote={async (value) => {
+            setForm((f) => ({ ...f, quoteValue: value }))
+            setError('')
+            try {
+              const updated = await updateLead(id, { quoteValue: value })
+              setLead((l) => ({ ...l, ...updated }))
+            } catch (err) {
+              setError(errorMessage(err, 'Failed to save the quote value'))
+            }
+          }}
+        />
 
         <div className="activity-panel">
           <h2>Photos &amp; Files</h2>
