@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { getLead, updateLead, deleteLead, addLeadActivity, uploadLeadPhoto, deleteLeadPhoto } from '../api/leads'
 import Navbar from '../components/Navbar'
@@ -7,6 +7,9 @@ import SelectedMaterialField from '../components/SelectedMaterialField'
 import { logout, errorMessage } from '../api/auth'
 import { STATUSES, SOURCES } from '../constants'
 import { generateInvoicePdf } from '../utils/generateInvoicePdf'
+
+// Pause after typing before a field is saved
+const AUTOSAVE_DELAY_MS = 800
 
 // Statuses where the job checklist applies (the lead is booked)
 const JOB_STATUSES = ['Booked', 'Fitted', 'Invoiced']
@@ -67,6 +70,7 @@ export default function LeadDetail() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [noteText, setNoteText] = useState('')
+  const timers = useRef({})
   const [addingNote, setAddingNote] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [form, setForm] = useState(buildForm({}))
@@ -86,8 +90,16 @@ export default function LeadDetail() {
     fetchLead()
   }, [id])
 
+  // Typing saves on its own: each field saves once the user pauses for a moment
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value })
+    const { name, value } = e.target
+    setForm((f) => ({ ...f, [name]: value }))
+    scheduleSave(name, value)
+  }
+
+  const scheduleSave = (name, value) => {
+    clearTimeout(timers.current[name])
+    timers.current[name] = setTimeout(() => saveField(name, value), AUTOSAVE_DELAY_MS)
   }
 
   // Dropdown fields save immediately on change, same as the Kanban board's drag-drop,
@@ -129,18 +141,26 @@ export default function LeadDetail() {
     setError('')
     try {
       const updated = await updateLead(id, { [name]: value })
+      // Only the stored lead is updated here, so keys typed while this request ran are not overwritten
       setLead((l) => ({ ...l, ...updated }))
-      setForm((f) => ({ ...f, [name]: buildForm(updated)[name] }))
     } catch (err) {
-      setForm((f) => ({ ...f, [name]: saved }))
+      // Put the field back only if the user has not typed something new since
+      setForm((f) => (f[name] === value ? { ...f, [name]: saved } : f))
       setError(errorMessage(err, `Failed to save ${name}`))
     }
   }
 
-  const handleFieldBlur = (e) => saveField(e.target.name, e.target.value)
+  // Leaving a field saves it straight away, without waiting for the pause
+  const handleFieldBlur = (e) => {
+    const { name, value } = e.target
+    clearTimeout(timers.current[name])
+    saveField(name, value)
+  }
 
   const handleMaterialChange = (e) => {
-    setForm((f) => ({ ...f, selectedMaterial: e.target.value }))
+    const value = e.target.value
+    setForm((f) => ({ ...f, selectedMaterial: value }))
+    scheduleSave('selectedMaterial', value)
   }
 
   const handleDelete = async () => {
@@ -397,7 +417,10 @@ export default function LeadDetail() {
           <SelectedMaterialField
             value={form.selectedMaterial}
             onChange={handleMaterialChange}
-            onSave={(value) => saveField('selectedMaterial', value)}
+            onSave={(value) => {
+              clearTimeout(timers.current.selectedMaterial)
+              saveField('selectedMaterial', value)
+            }}
           />
         </div>
 
