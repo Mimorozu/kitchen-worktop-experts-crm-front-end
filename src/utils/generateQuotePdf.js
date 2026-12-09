@@ -43,7 +43,7 @@ const sectionLabel = (doc, text, x, y) => {
   doc.text(text.toUpperCase(), x + 5, y)
 }
 
-export async function generateQuotePdf({ lead, slabName, finish, thickness, quantity, breakdown, subtotal, vat, total }) {
+export async function generateQuotePdf({ lead, slabName, finish, thickness, quantity, subtotal, vat, total }) {
   const slabImage = await loadSlabImage(slabName)
 
   const doc = new jsPDF()
@@ -152,12 +152,12 @@ export async function generateQuotePdf({ lead, slabName, finish, thickness, quan
   sectionLabel(doc, 'Price Breakdown', MARGIN_X, y)
   y += 10
 
-  // Breakdown lines, all ex. VAT; VAT is added once, to the subtotal
+  // Breakdown lists the three work items by name only; only the subtotal and VAT carry figures.
+  // Markup is included in the subtotal but not shown.
   const priceRows = [
-    ['Slab supply', breakdown.slabCost],
-    ['Fabrication', breakdown.cuttingCost],
-    ['Installation', breakdown.installation],
-    ['Markup', breakdown.markup],
+    ['Slab supply', null],
+    ['Fabrication', null],
+    ['Installation', null],
     ['Subtotal (ex. VAT)', subtotal],
     ['VAT (20%)', vat]
   ]
@@ -166,7 +166,7 @@ export async function generateQuotePdf({ lead, slabName, finish, thickness, quan
     doc.setFontSize(10.5)
     doc.setTextColor(...INK)
     doc.text(label, MARGIN_X, y)
-    doc.text(currency(value), PAGE_RIGHT, y, { align: 'right' })
+    if (value !== null) doc.text(currency(value), PAGE_RIGHT, y, { align: 'right' })
     y += 6
     doc.setDrawColor(240, 240, 244)
     doc.line(MARGIN_X, y - 2.5, PAGE_RIGHT, y - 2.5)
