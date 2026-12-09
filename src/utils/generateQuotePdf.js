@@ -1,10 +1,12 @@
 import { jsPDF } from 'jspdf'
 
-const NAVY = [26, 26, 46]
-const CORAL = [233, 69, 96]
-const INK = [40, 40, 48]
-const MUTED = [140, 140, 152]
-const HAIRLINE = [225, 225, 230]
+// Website palette (kitchen_worktop_experts_v2.0): dark text, cream background, gold accents
+const NAVY = [32, 31, 28] // #201f1c, header band and total bar
+const CORAL = [201, 161, 92] // #c9a15c, gold accent (kept as CORAL so the layout code is unchanged)
+const CREAM = [240, 239, 236] // #f0efec
+const INK = [32, 31, 28]
+const MUTED = [96, 93, 86] // #605d56
+const HAIRLINE = [211, 208, 199] // #d3d0c7
 
 const MARGIN_X = 20
 const PAGE_RIGHT = 190
@@ -13,6 +15,20 @@ const CONTENT_WIDTH = PAGE_RIGHT - MARGIN_X
 const currency = (n) => `£${n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 
 const slugify = (name) => name.toLowerCase().replace(/\s+/g, '-')
+
+// Loads a PNG or JPEG from the app's public folder as a data URL, for placing in the PDF
+const loadPublicImage = (path) => new Promise((resolve) => {
+  const img = new Image()
+  img.onload = () => {
+    const canvas = document.createElement('canvas')
+    canvas.width = img.naturalWidth
+    canvas.height = img.naturalHeight
+    canvas.getContext('2d').drawImage(img, 0, 0)
+    resolve(canvas.toDataURL('image/png'))
+  }
+  img.onerror = () => resolve(null)
+  img.src = path
+})
 
 const loadSlabImage = (slabName) => new Promise((resolve) => {
   const img = new Image()
@@ -45,6 +61,7 @@ const sectionLabel = (doc, text, x, y) => {
 
 export async function generateQuotePdf({ lead, slabName, finish, thickness, quantity, subtotal, vat, total }) {
   const slabImage = await loadSlabImage(slabName)
+  const logo = await loadPublicImage('/kwe-logo.png')
 
   const doc = new jsPDF()
 
@@ -54,10 +71,12 @@ export async function generateQuotePdf({ lead, slabName, finish, thickness, quan
   doc.setFillColor(...CORAL)
   doc.rect(0, 32, 210, 1.2, 'F')
 
-  doc.setTextColor(255, 255, 255)
-  doc.setFont(undefined, 'bold')
+  if (logo) doc.addImage(logo, 'PNG', MARGIN_X, 6, 20, 20)
+
+  doc.setTextColor(...CREAM)
+  doc.setFont('times', 'bold')
   doc.setFontSize(19)
-  doc.text('Kitchen Worktop Experts', MARGIN_X, 21)
+  doc.text('Kitchen Worktop Experts', logo ? MARGIN_X + 25 : MARGIN_X, 20)
 
   doc.setFont(undefined, 'normal')
   doc.setFontSize(10)
