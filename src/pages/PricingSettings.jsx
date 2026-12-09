@@ -201,6 +201,16 @@ function PricingForm({ initial }) {
             />
           </div>
           <div className="form-group">
+            <label>Installation charge (£, flat per job)</label>
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              value={draft.installation ?? 0}
+              onChange={(e) => updateGeneral('installation', toNumber(e.target.value))}
+            />
+          </div>
+          <div className="form-group">
             <label>Slab size (m²)</label>
             <input
               type="number"

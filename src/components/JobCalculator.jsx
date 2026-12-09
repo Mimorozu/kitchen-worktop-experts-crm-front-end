@@ -46,7 +46,7 @@ function JobCalculatorForm({ lead, pricing, onUseQuote, quoteLocked }) {
     setFinish('Polished')
   }
 
-  const { slabCost, cuttingCost, markup, subtotal, vat, total } = calculateJob(pricing, {
+  const { slabCost, cuttingCost, installation, markup, subtotal, vat, total } = calculateJob(pricing, {
     slabName,
     finish: activeFinish,
     thickness,
@@ -62,6 +62,7 @@ function JobCalculatorForm({ lead, pricing, onUseQuote, quoteLocked }) {
         finish: activeFinish,
         thickness,
         quantity,
+        breakdown: { slabCost, cuttingCost, installation, markup },
         subtotal,
         vat,
         total
@@ -116,12 +117,16 @@ function JobCalculatorForm({ lead, pricing, onUseQuote, quoteLocked }) {
 
       <div className="calc-summary">
         <div className="calc-summary-row">
-          <span>Slab cost (ex. VAT)</span>
+          <span>Slab supply (ex. VAT)</span>
           <span>{currency(slabCost)}</span>
         </div>
         <div className="calc-summary-row">
-          <span>Cutting costs</span>
+          <span>Fabrication</span>
           <span>{currency(cuttingCost)}</span>
+        </div>
+        <div className="calc-summary-row">
+          <span>Installation</span>
+          <span>{currency(installation)}</span>
         </div>
         <div className="calc-summary-row">
           <span>Markup</span>

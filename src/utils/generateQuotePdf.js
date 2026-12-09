@@ -43,7 +43,7 @@ const sectionLabel = (doc, text, x, y) => {
   doc.text(text.toUpperCase(), x + 5, y)
 }
 
-export async function generateQuotePdf({ lead, slabName, finish, thickness, quantity, subtotal, vat, total }) {
+export async function generateQuotePdf({ lead, slabName, finish, thickness, quantity, breakdown, subtotal, vat, total }) {
   const slabImage = await loadSlabImage(slabName)
 
   const doc = new jsPDF()
@@ -152,8 +152,13 @@ export async function generateQuotePdf({ lead, slabName, finish, thickness, quan
   sectionLabel(doc, 'Price Breakdown', MARGIN_X, y)
   y += 10
 
+  // Breakdown lines, all ex. VAT; VAT is added once, to the subtotal
   const priceRows = [
-    ['Subtotal', subtotal],
+    ['Slab supply', breakdown.slabCost],
+    ['Fabrication', breakdown.cuttingCost],
+    ['Installation', breakdown.installation],
+    ['Markup', breakdown.markup],
+    ['Subtotal (ex. VAT)', subtotal],
     ['VAT (20%)', vat]
   ]
   priceRows.forEach(([label, value]) => {
