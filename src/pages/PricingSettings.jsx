@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { logout } from '../api/auth'
 import { savePricing } from '../api/pricing'
@@ -54,6 +54,7 @@ export default function PricingSettings() {
 
 function PricingForm({ initial }) {
   const [draft, setDraft] = useState(initial)
+  const lastSaved = useRef(JSON.stringify(initial))
   // VAT is stored as a fraction (0.2) but edited as a percentage; the text is kept so decimals can be typed
   const [vatText, setVatText] = useState(String(Number((initial.vatRate * 100).toFixed(2))))
   const [newMaterial, setNewMaterial] = useState(EMPTY_NEW_MATERIAL)
@@ -143,28 +144,33 @@ function PricingForm({ initial }) {
     setAddError('')
   }
 
-  const handleSave = async () => {
-    setSaving(true)
-    setStatus({ type: '', message: '' })
-    try {
-      await savePricing(draft)
-      setStatus({ type: 'success', message: 'Saved. New quotes use these prices.' })
-    } catch (err) {
-      setStatus({ type: 'error', message: errorMessage(err, 'Failed to save pricing') })
-    } finally {
-      setSaving(false)
-    }
-  }
+  // Saves the draft a moment after the last change, so typing is enough. Only changed drafts are sent.
+  useEffect(() => {
+    const json = JSON.stringify(draft)
+    if (json === lastSaved.current) return undefined
+    const timer = setTimeout(async () => {
+      setSaving(true)
+      setStatus({ type: '', message: '' })
+      try {
+        await savePricing(draft)
+        lastSaved.current = json
+        setStatus({ type: 'success', message: 'Saved. New quotes use these prices.' })
+      } catch (err) {
+        setStatus({ type: 'error', message: errorMessage(err, 'Failed to save pricing') })
+      } finally {
+        setSaving(false)
+      }
+    }, 800)
+    return () => clearTimeout(timer)
+  }, [draft])
 
   return (
     <>
       <div className="pricing-save-bar">
-        {status.message && (
+        {saving && <span className="pricing-success">Saving...</span>}
+        {!saving && status.message && (
           <span className={status.type === 'error' ? 'error' : 'pricing-success'}>{status.message}</span>
         )}
-        <button type="button" onClick={handleSave} disabled={saving}>
-          {saving ? 'Saving...' : 'Save Changes'}
-        </button>
       </div>
 
       <div className="report-panel pricing-panel">
