@@ -6,7 +6,7 @@ import { generateQuotePdf } from '../utils/generateQuotePdf'
 const currency = (n) => `£${n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 
 // Waits for pricing settings before showing the form
-export default function JobCalculator({ lead }) {
+export default function JobCalculator({ lead, onUseQuote, quoteLocked }) {
   const { pricing, error } = usePricing()
 
   if (error) {
@@ -27,10 +27,10 @@ export default function JobCalculator({ lead }) {
     )
   }
 
-  return <JobCalculatorForm lead={lead} pricing={pricing} />
+  return <JobCalculatorForm lead={lead} pricing={pricing} onUseQuote={onUseQuote} quoteLocked={quoteLocked} />
 }
 
-function JobCalculatorForm({ lead, pricing }) {
+function JobCalculatorForm({ lead, pricing, onUseQuote, quoteLocked }) {
   const [slabName, setSlabName] = useState(pricing.slabs[0]?.name ?? '')
   const [finish, setFinish] = useState('Polished')
   const [thickness, setThickness] = useState('20mm')
@@ -141,6 +141,17 @@ function JobCalculatorForm({ lead, pricing }) {
         </div>
       </div>
 
+      {onUseQuote && (
+        <button
+          type="button"
+          className="export-quote-btn"
+          onClick={() => onUseQuote(Math.round(total * 100) / 100)}
+          disabled={quoteLocked}
+          title={quoteLocked ? 'The quote is locked once the job is booked' : undefined}
+        >
+          Use as quote value
+        </button>
+      )}
       <button type="button" className="export-quote-btn" onClick={handleExport} disabled={exporting}>
         {exporting ? 'Generating...' : 'Export Quote (PDF)'}
       </button>
