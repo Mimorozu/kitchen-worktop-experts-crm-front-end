@@ -1,7 +1,9 @@
 import { jsPDF } from 'jspdf'
 
-const NAVY = [26, 26, 46]
-const CORAL = [233, 69, 96]
+// Green quote styling: dark green header and total bar, green accents and prices
+const NAVY = [18, 84, 48]
+const CORAL = [26, 138, 74]
+const LIGHT_GREEN = [110, 220, 150]
 const INK = [40, 40, 48]
 const MUTED = [140, 140, 152]
 const HAIRLINE = [225, 225, 230]
@@ -166,7 +168,10 @@ export async function generateQuotePdf({ lead, slabName, finish, thickness, quan
     doc.setFontSize(10.5)
     doc.setTextColor(...INK)
     doc.text(label, MARGIN_X, y)
-    if (value !== null) doc.text(currency(value), PAGE_RIGHT, y, { align: 'right' })
+    if (value !== null) {
+      doc.setTextColor(...CORAL)
+      doc.text(currency(value), PAGE_RIGHT, y, { align: 'right' })
+    }
     y += 5.5
     doc.setDrawColor(240, 240, 244)
     doc.line(MARGIN_X, y - 2, PAGE_RIGHT, y - 2)
@@ -183,7 +188,7 @@ export async function generateQuotePdf({ lead, slabName, finish, thickness, quan
   doc.setTextColor(220, 220, 230)
   doc.text('TOTAL INC. VAT', MARGIN_X + 6, y + totalBarH / 2 + 1.2, { baseline: 'middle' })
   doc.setFontSize(15)
-  doc.setTextColor(...CORAL)
+  doc.setTextColor(...LIGHT_GREEN)
   doc.text(currency(total), PAGE_RIGHT - 6, y + totalBarH / 2 + 1.5, { align: 'right', baseline: 'middle' })
 
   // Footer
