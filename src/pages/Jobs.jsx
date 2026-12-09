@@ -77,7 +77,7 @@ export default function Jobs() {
                   <div className="job-card" key={lead.id} onClick={() => navigate(`/leads/${lead.id}`)}>
                     <div className="job-card-top">
                       <span className="job-card-name">{lead.name}</span>
-                      <span className={`status-badge status-${lead.status.toLowerCase()}`}>{lead.status}</span>
+                      <span className={`status-badge status-${lead.status.toLowerCase().replace(/\s+/g, "-")}`}>{lead.status}</span>
                     </div>
                     <div className="job-card-meta">{lead.postcode} &middot; {lead.material} &middot; {lead.size}</div>
                   </div>
@@ -94,7 +94,7 @@ export default function Jobs() {
                   <div className="job-card" key={lead.id} onClick={() => navigate(`/leads/${lead.id}`)}>
                     <div className="job-card-top">
                       <span className="job-card-name">{lead.name}</span>
-                      <span className={`status-badge status-${lead.status.toLowerCase()}`}>{lead.status}</span>
+                      <span className={`status-badge status-${lead.status.toLowerCase().replace(/\s+/g, "-")}`}>{lead.status}</span>
                     </div>
                     <div className="job-card-meta">{lead.postcode} &middot; {lead.material} &middot; {lead.size}</div>
                   </div>

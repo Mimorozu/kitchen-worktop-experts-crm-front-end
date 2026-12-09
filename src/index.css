@@ -1516,3 +1516,7 @@ select:disabled {
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.04);
 }
+
+/* First visit booked stage */
+.status-first-visit-booked { background: rgba(20, 184, 166, 0.16); color: #5eead4; }
+.status-first-visit-booked-fill { background: #14b8a6; }

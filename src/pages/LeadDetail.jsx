@@ -20,6 +20,9 @@ const CHECKLIST = [
 const formatDateTime = (iso) =>
   new Date(iso).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
 
+// Date inputs need yyyy-mm-dd; the API returns full ISO timestamps
+const dateOnly = (iso) => (iso ? String(iso).slice(0, 10) : '')
+
 const buildForm = (data) => ({
   name: data.name || '',
   email: data.email || '',
@@ -42,17 +45,18 @@ const buildForm = (data) => ({
   status: data.status || 'New',
   quoteValue: data.quoteValue || '',
   lostReason: data.lostReason || '',
-  paidAt: data.paidAt ? data.paidAt.slice(0, 10) : '',
+  paidAt: dateOnly(data.paidAt),
   orderPlaced: Boolean(data.orderPlaced),
   slabReceived: Boolean(data.slabReceived),
   templateDone: Boolean(data.templateDone),
   cuttingDone: Boolean(data.cuttingDone),
-  followUpDate: data.followUpDate || '',
-  warehouseVisitDate: data.warehouseVisitDate || '',
+  followUpDate: dateOnly(data.followUpDate),
+  warehouseVisitDate: dateOnly(data.warehouseVisitDate),
   selectedMaterial: data.selectedMaterial || '',
-  templateDate: data.templateDate || '',
-  installDate: data.installDate || '',
-  kitchenInstallDate: data.kitchenInstallDate || '',
+  firstVisitDate: dateOnly(data.firstVisitDate),
+  templateDate: dateOnly(data.templateDate),
+  installDate: dateOnly(data.installDate),
+  kitchenInstallDate: dateOnly(data.kitchenInstallDate),
   source: data.source || 'Website'
 })
 
@@ -62,8 +66,6 @@ export default function LeadDetail() {
   const [lead, setLead] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [saving, setSaving] = useState(false)
-  const [editing, setEditing] = useState(false)
   const [noteText, setNoteText] = useState('')
   const [addingNote, setAddingNote] = useState(false)
   const [uploading, setUploading] = useState(false)
@@ -120,24 +122,25 @@ export default function LeadDetail() {
     }
   }
 
-  const handleSave = async () => {
-    setSaving(true)
+  // Saves one field when the user leaves it. Unchanged values are not sent; a rejected value is put back.
+  const saveField = async (name, value) => {
+    const saved = buildForm(lead)[name]
+    if (value === saved) return
+    setError('')
     try {
-      const updated = await updateLead(id, form)
+      const updated = await updateLead(id, { [name]: value })
       setLead((l) => ({ ...l, ...updated }))
-      setForm(buildForm(updated))
-      setEditing(false)
+      setForm((f) => ({ ...f, [name]: buildForm(updated)[name] }))
     } catch (err) {
-      setError(errorMessage(err, 'Failed to save changes'))
-    } finally {
-      setSaving(false)
+      setForm((f) => ({ ...f, [name]: saved }))
+      setError(errorMessage(err, `Failed to save ${name}`))
     }
   }
 
-  const handleCancelEdit = () => {
-    setForm(buildForm(lead))
-    setEditing(false)
-    setError('')
+  const handleFieldBlur = (e) => saveField(e.target.name, e.target.value)
+
+  const handleMaterialChange = (e) => {
+    setForm((f) => ({ ...f, selectedMaterial: e.target.value }))
   }
 
   const handleDelete = async () => {
@@ -208,7 +211,7 @@ export default function LeadDetail() {
               <div className="reference-number">Ref #{lead.referenceNumber}</div>
             )}
           </div>
-          <span className={`status-badge status-${form.status.toLowerCase()}`}>
+          <span className={`status-badge status-${form.status.toLowerCase().replace(/\s+/g, "-")}`}>
             {form.status}
           </span>
         </div>
@@ -217,32 +220,32 @@ export default function LeadDetail() {
         <div className="form-grid">
         <div className="form-group">
           <label>Name</label>
-          <input name="name" value={form.name} onChange={handleChange} disabled={!editing} />
+          <input name="name" value={form.name} onChange={handleChange} onBlur={handleFieldBlur} />
         </div>
 
         <div className="form-group">
           <label>Email</label>
-          <input name="email" type="email" value={form.email} onChange={handleChange} disabled={!editing} />
+          <input name="email" type="email" value={form.email} onChange={handleChange} onBlur={handleFieldBlur} />
         </div>
 
         <div className="form-group">
           <label>Phone</label>
-          <input name="phone" value={form.phone} onChange={handleChange} disabled={!editing} />
+          <input name="phone" value={form.phone} onChange={handleChange} onBlur={handleFieldBlur} />
         </div>
 
         <div className="form-group">
           <label>Address Line 1</label>
-          <input name="addressLine1" value={form.addressLine1} onChange={handleChange} disabled={!editing} />
+          <input name="addressLine1" value={form.addressLine1} onChange={handleChange} onBlur={handleFieldBlur} />
         </div>
 
         <div className="form-group">
           <label>Address Line 2</label>
-          <input name="addressLine2" value={form.addressLine2} onChange={handleChange} disabled={!editing} />
+          <input name="addressLine2" value={form.addressLine2} onChange={handleChange} onBlur={handleFieldBlur} />
         </div>
 
         <div className="form-group">
           <label>Postcode</label>
-          <input name="postcode" value={form.postcode} onChange={handleChange} disabled={!editing} />
+          <input name="postcode" value={form.postcode} onChange={handleChange} onBlur={handleFieldBlur} />
         </div>
         </div>
 
@@ -268,42 +271,42 @@ export default function LeadDetail() {
 
         <div className="form-group">
           <label>Kitchen Style</label>
-          <input name="kitchenStyle" value={form.kitchenStyle} onChange={handleChange} disabled={!editing} />
+          <input name="kitchenStyle" value={form.kitchenStyle} onChange={handleChange} onBlur={handleFieldBlur} />
         </div>
 
         <div className="form-group">
           <label>Kitchen Colour</label>
-          <input name="kitchenColour" value={form.kitchenColour} onChange={handleChange} disabled={!editing} />
+          <input name="kitchenColour" value={form.kitchenColour} onChange={handleChange} onBlur={handleFieldBlur} />
         </div>
 
         <div className="form-group">
           <label>Floor Colour</label>
-          <input name="floorColour" value={form.floorColour} onChange={handleChange} disabled={!editing} />
+          <input name="floorColour" value={form.floorColour} onChange={handleChange} onBlur={handleFieldBlur} />
         </div>
 
         <div className="form-group">
           <label>Handle Colour</label>
-          <input name="handleColour" value={form.handleColour} onChange={handleChange} disabled={!editing} />
+          <input name="handleColour" value={form.handleColour} onChange={handleChange} onBlur={handleFieldBlur} />
         </div>
 
         <div className="form-group">
           <label>Wall Colour</label>
-          <input name="wallColour" value={form.wallColour} onChange={handleChange} disabled={!editing} />
+          <input name="wallColour" value={form.wallColour} onChange={handleChange} onBlur={handleFieldBlur} />
         </div>
 
         <div className="form-group">
           <label>Slab Design</label>
-          <input name="quartzStyle" value={form.quartzStyle} onChange={handleChange} disabled={!editing} />
+          <input name="quartzStyle" value={form.quartzStyle} onChange={handleChange} onBlur={handleFieldBlur} />
         </div>
 
         <div className="form-group">
           <label>Budget</label>
-          <input name="budget" value={form.budget} onChange={handleChange} disabled={!editing} />
+          <input name="budget" value={form.budget} onChange={handleChange} onBlur={handleFieldBlur} />
         </div>
 
         <div className="form-group form-group-full">
           <label>Special Features</label>
-          <input name="specialFeatures" value={form.specialFeatures} onChange={handleChange} disabled={!editing} />
+          <input name="specialFeatures" value={form.specialFeatures} onChange={handleChange} onBlur={handleFieldBlur} />
         </div>
         </div>
 
@@ -311,22 +314,27 @@ export default function LeadDetail() {
         <div className="form-grid">
         <div className="form-group">
           <label>Timeline</label>
-          <input name="timeline" value={form.timeline} onChange={handleChange} disabled={!editing} />
+          <input name="timeline" value={form.timeline} onChange={handleChange} onBlur={handleFieldBlur} />
         </div>
 
         <div className="form-group">
           <label>Kitchen Install</label>
-          <input name="kitchenInstallDate" type="date" value={form.kitchenInstallDate} onChange={handleChange} disabled={!editing} />
+          <input name="kitchenInstallDate" type="date" value={form.kitchenInstallDate} onChange={handleChange} onBlur={handleFieldBlur} />
+        </div>
+
+        <div className="form-group">
+          <label>First Visit</label>
+          <input name="firstVisitDate" type="date" value={form.firstVisitDate} onChange={handleChange} onBlur={handleFieldBlur} />
         </div>
 
         <div className="form-group">
           <label>Template Date</label>
-          <input name="templateDate" type="date" value={form.templateDate} onChange={handleChange} disabled={!editing} />
+          <input name="templateDate" type="date" value={form.templateDate} onChange={handleChange} onBlur={handleFieldBlur} />
         </div>
 
         <div className="form-group">
           <label>Worktop Install Date</label>
-          <input name="installDate" type="date" value={form.installDate} onChange={handleChange} disabled={!editing} />
+          <input name="installDate" type="date" value={form.installDate} onChange={handleChange} onBlur={handleFieldBlur} />
         </div>
         </div>
 
@@ -357,40 +365,45 @@ export default function LeadDetail() {
             type="number"
             value={form.quoteValue}
             onChange={handleChange}
-            disabled={!editing || Boolean(lead.quoteLockedAt)}
+            onBlur={handleFieldBlur}
+            disabled={Boolean(lead.quoteLockedAt)}
           />
         </div>
 
         <div className="form-group">
           <label>Full payment received</label>
-          <input name="paidAt" type="date" value={form.paidAt} onChange={handleChange} disabled={!editing} />
+          <input name="paidAt" type="date" value={form.paidAt} onChange={handleChange} onBlur={handleFieldBlur} />
         </div>
 
         {form.status === 'Lost' && (
           <div className="form-group form-group-full">
             <label>Reason lost</label>
-            <input name="lostReason" value={form.lostReason} onChange={handleChange} disabled={!editing} />
+            <input name="lostReason" value={form.lostReason} onChange={handleChange} onBlur={handleFieldBlur} />
           </div>
         )}
 
         <div className="form-group">
           <label>Supplier Warehouse Visit</label>
-          <input name="warehouseVisitDate" type="date" value={form.warehouseVisitDate} onChange={handleChange} disabled={!editing} />
+          <input name="warehouseVisitDate" type="date" value={form.warehouseVisitDate} onChange={handleChange} onBlur={handleFieldBlur} />
         </div>
 
         <div className="form-group">
           <label>Follow-up Date</label>
-          <input name="followUpDate" type="date" value={form.followUpDate} onChange={handleChange} disabled={!editing} />
+          <input name="followUpDate" type="date" value={form.followUpDate} onChange={handleChange} onBlur={handleFieldBlur} />
         </div>
 
         <div className="form-group">
           <label>Selected Material</label>
-          <SelectedMaterialField value={form.selectedMaterial} onChange={handleChange} editing={editing} />
+          <SelectedMaterialField
+            value={form.selectedMaterial}
+            onChange={handleMaterialChange}
+            onSave={(value) => saveField('selectedMaterial', value)}
+          />
         </div>
 
         <div className="form-group form-group-full">
           <label>Notes</label>
-          <textarea name="notes" value={form.notes} onChange={handleChange} rows={4} disabled={!editing} />
+          <textarea name="notes" value={form.notes} onChange={handleChange} onBlur={handleFieldBlur} rows={4} />
         </div>
         </div>
 
@@ -428,19 +441,7 @@ export default function LeadDetail() {
 
         <div className="form-actions">
           <button className="delete-btn" onClick={handleDelete}>Delete Lead</button>
-          {editing ? (
-            <>
-              <button type="button" onClick={handleCancelEdit}>Cancel</button>
-              <button onClick={handleSave} disabled={saving}>
-                {saving ? 'Saving...' : 'Save Changes'}
-              </button>
-            </>
-          ) : (
-            <>
-              <button type="button" onClick={() => navigate('/')}>Back to Leads</button>
-              <button type="button" onClick={() => setEditing(true)}>Edit</button>
-            </>
-          )}
+          <button type="button" onClick={() => navigate('/')}>Back to Leads</button>
         </div>
       </div>
 

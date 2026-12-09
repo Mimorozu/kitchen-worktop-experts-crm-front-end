@@ -170,7 +170,7 @@ export default function Dashboard() {
                     <td>{lead.material}</td>
                     <td>{lead.size}</td>
                     <td>
-                      <span className={`status-badge status-${lead.status.toLowerCase()}`}>
+                      <span className={`status-badge status-${lead.status.toLowerCase().replace(/\s+/g, "-")}`}>
                         {lead.status}
                       </span>
                     </td>
