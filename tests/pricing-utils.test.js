@@ -79,3 +79,23 @@ test('zero quantity charges no slab cost and no cutting, but keeps markup', () =
   assert.equal(job.cuttingCost, 0)
   close(job.total, 200 * 1.2)
 })
+
+test('installation is added to the subtotal, before VAT', () => {
+  // slab 137.5 * 5.12 = 704 + cutting 900 + installation 350 + markup 200 = 2154; VAT 430.80; total 2584.80
+  const priced = { ...pricing, installation: 350 }
+  const job = calculateJob(priced, { slabName: 'Arctic', finish: 'Polished', thickness: '20mm', quantity: 1 })
+  close(job.installation, 350)
+  close(job.subtotal, 2154)
+  close(job.total, 2584.8)
+})
+
+test('no installation charge when there are no slabs', () => {
+  const priced = { ...pricing, installation: 350 }
+  const job = calculateJob(priced, { slabName: 'Arctic', finish: 'Polished', thickness: '20mm', quantity: 0 })
+  assert.equal(job.installation, 0)
+})
+
+test('settings without an installation value charge 0', () => {
+  const job = calculateJob(pricing, { slabName: 'Arctic', finish: 'Polished', thickness: '20mm', quantity: 1 })
+  assert.equal(job.installation, 0)
+})

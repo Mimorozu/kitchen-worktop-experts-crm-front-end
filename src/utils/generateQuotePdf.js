@@ -50,9 +50,9 @@ export async function generateQuotePdf({ lead, slabName, finish, thickness, quan
 
   // Header band
   doc.setFillColor(...NAVY)
-  doc.rect(0, 0, 210, 36, 'F')
+  doc.rect(0, 0, 210, 32, 'F')
   doc.setFillColor(...CORAL)
-  doc.rect(0, 36, 210, 1.2, 'F')
+  doc.rect(0, 32, 210, 1.2, 'F')
 
   doc.setTextColor(255, 255, 255)
   doc.setFont(undefined, 'bold')
@@ -69,7 +69,7 @@ export async function generateQuotePdf({ lead, slabName, finish, thickness, quan
   const validUntil = new Date(issueDate.getTime() + 30 * 24 * 60 * 60 * 1000)
   doc.text(issueDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' }), PAGE_RIGHT, 22, { align: 'right' })
 
-  let y = 52
+  let y = 46
 
   // Customer / validity row
   sectionLabel(doc, 'Bill To', MARGIN_X, y)
@@ -92,10 +92,10 @@ export async function generateQuotePdf({ lead, slabName, finish, thickness, quan
     y += 5.2
   })
 
-  y += 8
+  y += 6
   doc.setDrawColor(...HAIRLINE)
   doc.line(MARGIN_X, y, PAGE_RIGHT, y)
-  y += 12
+  y += 9
 
   // Slab & material
   sectionLabel(doc, 'Slab & Material', MARGIN_X, y)
@@ -104,7 +104,7 @@ export async function generateQuotePdf({ lead, slabName, finish, thickness, quan
   const boxX = MARGIN_X
   const boxY = y
   const boxW = CONTENT_WIDTH
-  const boxH = slabImage ? Math.min(boxW * (slabImage.height / slabImage.width), 92) : 50
+  const boxH = slabImage ? Math.min(boxW * (slabImage.height / slabImage.width), 70) : 40
 
   doc.setDrawColor(...HAIRLINE)
   doc.roundedRect(boxX, boxY, boxW, boxH, 2, 2, 'S')
@@ -122,7 +122,7 @@ export async function generateQuotePdf({ lead, slabName, finish, thickness, quan
     doc.text('No image available', boxX + boxW / 2, boxY + boxH / 2, { align: 'center' })
   }
 
-  y = boxY + boxH + 11
+  y = boxY + boxH + 9
 
   const specRows = [
     ['Slab', slabName],
@@ -143,17 +143,22 @@ export async function generateQuotePdf({ lead, slabName, finish, thickness, quan
     doc.text(String(value), specX, y + 6)
   })
 
-  y += 18
+  y += 14
   doc.setDrawColor(...HAIRLINE)
   doc.line(MARGIN_X, y, PAGE_RIGHT, y)
-  y += 12
+  y += 9
 
   // Price breakdown
   sectionLabel(doc, 'Price Breakdown', MARGIN_X, y)
-  y += 10
+  y += 8
 
+  // Breakdown lists the three work items by name only; only the subtotal and VAT carry figures.
+  // Markup is included in the subtotal but not shown.
   const priceRows = [
-    ['Subtotal', subtotal],
+    ['Slab supply', null],
+    ['Fabrication', null],
+    ['Installation', null],
+    ['Subtotal (ex. VAT)', subtotal],
     ['VAT (20%)', vat]
   ]
   priceRows.forEach(([label, value]) => {
@@ -161,16 +166,16 @@ export async function generateQuotePdf({ lead, slabName, finish, thickness, quan
     doc.setFontSize(10.5)
     doc.setTextColor(...INK)
     doc.text(label, MARGIN_X, y)
-    doc.text(currency(value), PAGE_RIGHT, y, { align: 'right' })
-    y += 6
+    if (value !== null) doc.text(currency(value), PAGE_RIGHT, y, { align: 'right' })
+    y += 5.5
     doc.setDrawColor(240, 240, 244)
-    doc.line(MARGIN_X, y - 2.5, PAGE_RIGHT, y - 2.5)
+    doc.line(MARGIN_X, y - 2, PAGE_RIGHT, y - 2)
   })
 
-  y += 6
+  y += 5
 
   // Total bar
-  const totalBarH = 16
+  const totalBarH = 14
   doc.setFillColor(...NAVY)
   doc.roundedRect(MARGIN_X, y, CONTENT_WIDTH, totalBarH, 2, 2, 'F')
   doc.setFont(undefined, 'bold')
