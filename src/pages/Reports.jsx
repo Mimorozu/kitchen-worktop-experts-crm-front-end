@@ -101,7 +101,7 @@ export default function Reports() {
                     <span className="bar-row-label">{row.label}</span>
                     <div className="bar-track">
                       <div
-                        className={`bar-fill status-${row.label.toLowerCase()}-fill`}
+                        className={`bar-fill status-${row.label.toLowerCase().replace(/\s+/g, "-")}-fill`}
                         style={{ width: `${row.pct}%` }}
                       />
                     </div>
