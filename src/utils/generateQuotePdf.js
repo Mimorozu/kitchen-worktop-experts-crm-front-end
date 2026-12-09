@@ -3,7 +3,6 @@ import { jsPDF } from 'jspdf'
 // Green quote styling: dark green header and total bar, green accents and prices
 const NAVY = [18, 84, 48]
 const CORAL = [26, 138, 74]
-const LIGHT_GREEN = [110, 220, 150]
 const INK = [40, 40, 48]
 const MUTED = [140, 140, 152]
 const HAIRLINE = [225, 225, 230]
@@ -63,7 +62,7 @@ export async function generateQuotePdf({ lead, slabName, finish, thickness, quan
 
   doc.setFont(undefined, 'normal')
   doc.setFontSize(10)
-  doc.setTextColor(...CORAL)
+  doc.setTextColor(255, 255, 255)
   doc.text('QUOTE', PAGE_RIGHT, 16, { align: 'right' })
   doc.setTextColor(220, 220, 230)
   doc.setFontSize(9)
@@ -169,7 +168,7 @@ export async function generateQuotePdf({ lead, slabName, finish, thickness, quan
     doc.setTextColor(...INK)
     doc.text(label, MARGIN_X, y)
     if (value !== null) {
-      doc.setTextColor(...CORAL)
+      doc.setTextColor(0, 0, 0)
       doc.text(currency(value), PAGE_RIGHT, y, { align: 'right' })
     }
     y += 5.5
@@ -181,14 +180,18 @@ export async function generateQuotePdf({ lead, slabName, finish, thickness, quan
 
   // Total bar
   const totalBarH = 14
-  doc.setFillColor(...NAVY)
-  doc.roundedRect(MARGIN_X, y, CONTENT_WIDTH, totalBarH, 2, 2, 'F')
+  // Light green-tint box with a green edge, so the green total reads clearly
+  doc.setFillColor(232, 244, 236)
+  doc.setDrawColor(...CORAL)
+  doc.setLineWidth(0.4)
+  doc.roundedRect(MARGIN_X, y, CONTENT_WIDTH, totalBarH, 2, 2, 'FD')
+  doc.setLineWidth(0.2)
   doc.setFont(undefined, 'bold')
   doc.setFontSize(10)
-  doc.setTextColor(220, 220, 230)
+  doc.setTextColor(...INK)
   doc.text('TOTAL INC. VAT', MARGIN_X + 6, y + totalBarH / 2 + 1.2, { baseline: 'middle' })
   doc.setFontSize(15)
-  doc.setTextColor(...LIGHT_GREEN)
+  doc.setTextColor(...CORAL)
   doc.text(currency(total), PAGE_RIGHT - 6, y + totalBarH / 2 + 1.5, { align: 'right', baseline: 'middle' })
 
   // Footer
