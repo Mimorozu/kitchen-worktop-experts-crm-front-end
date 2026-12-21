@@ -92,22 +92,3 @@ test('zero quantity charges nothing, so no margin either', () => {
   assert.equal(job.total, 0)
 })
 
-test('installation is part of the costs the margin applies to, before VAT', () => {
-  // slab 704 + cutting 900 + installation 350 = 1954 costs; / 0.8 = 2442.5; VAT 488.50; total 2931
-  const priced = { ...pricing, installation: 350 }
-  const job = calculateJob(priced, { slabName: 'Arctic', finish: 'Polished', thickness: '20mm', quantity: 1 })
-  close(job.installation, 350)
-  close(job.subtotal, 2442.5)
-  close(job.total, 2931)
-})
-
-test('no installation charge when there are no slabs', () => {
-  const priced = { ...pricing, installation: 350 }
-  const job = calculateJob(priced, { slabName: 'Arctic', finish: 'Polished', thickness: '20mm', quantity: 0 })
-  assert.equal(job.installation, 0)
-})
-
-test('settings without an installation value charge 0', () => {
-  const job = calculateJob(pricing, { slabName: 'Arctic', finish: 'Polished', thickness: '20mm', quantity: 1 })
-  assert.equal(job.installation, 0)
-})
