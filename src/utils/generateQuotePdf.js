@@ -153,12 +153,11 @@ export async function generateQuotePdf({ lead, slabName, finish, thickness, quan
   sectionLabel(doc, 'Price Breakdown', MARGIN_X, y)
   y += 8
 
-  // Breakdown lists the three work items by name only; only the subtotal and VAT carry figures.
-  // Markup is included in the subtotal but not shown.
+  // Breakdown lists the two work items by name only; only the subtotal and VAT carry figures.
+  // Margin is included in the subtotal but not shown.
   const priceRows = [
     ['Slab supply', null],
     ['Fabrication', null],
-    ['Installation', null],
     ['Subtotal (ex. VAT)', subtotal],
     ['VAT (20%)', vat]
   ]

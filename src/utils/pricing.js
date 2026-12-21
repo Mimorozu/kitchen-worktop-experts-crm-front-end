@@ -8,7 +8,7 @@ export const getCuttingCost = (pricing, quantity, thickness) => {
   return table[Math.min(qty, 4)] ?? 0
 }
 
-// Works out the price breakdown for one job: slab supply, fabrication (cutting), installation, margin, VAT.
+// Works out the price breakdown for one job: slab supply, fabrication (cutting), margin, VAT.
 // Every cost is ex-VAT; VAT is added once, to the subtotal.
 export const calculateJob = (pricing, { slabName, finish, thickness, quantity }) => {
   const slab = pricing.slabs.find((s) => s.name === slabName)
@@ -18,9 +18,7 @@ export const calculateJob = (pricing, { slabName, finish, thickness, quantity })
 
   const slabCost = pricePerM2 * pricing.slabAreaM2 * qty
   const cuttingCost = getCuttingCost(pricing, qty, thickness)
-  // Installation applies to a job with slabs. Settings saved before installation existed have no value: treat as 0
-  const installation = qty > 0 ? (pricing.installation ?? 0) : 0
-  const costs = slabCost + cuttingCost + installation
+  const costs = slabCost + cuttingCost
   // Target margin is a share of the ex-VAT price, so the sell price is costs / (1 - margin)
   const subtotal = costs / (1 - (pricing.marginRate ?? 0))
   const margin = subtotal - costs
@@ -28,7 +26,6 @@ export const calculateJob = (pricing, { slabName, finish, thickness, quantity })
   return {
     slabCost,
     cuttingCost,
-    installation,
     margin,
     subtotal,
     vat: subtotal * pricing.vatRate,
