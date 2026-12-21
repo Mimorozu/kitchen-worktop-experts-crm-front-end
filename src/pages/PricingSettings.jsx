@@ -57,6 +57,8 @@ function PricingForm({ initial }) {
   const lastSaved = useRef(JSON.stringify(initial))
   // VAT is stored as a fraction (0.2) but edited as a percentage; the text is kept so decimals can be typed
   const [vatText, setVatText] = useState(String(Number((initial.vatRate * 100).toFixed(2))))
+  // Target margin is stored as a fraction (0.1) but edited as a percentage, same as VAT
+  const [marginText, setMarginText] = useState(String(Number(((initial.marginRate ?? 0) * 100).toFixed(2))))
   const [newMaterial, setNewMaterial] = useState(EMPTY_NEW_MATERIAL)
   const [addError, setAddError] = useState('')
   const [status, setStatus] = useState({ type: '', message: '' })
@@ -191,13 +193,17 @@ function PricingForm({ initial }) {
             />
           </div>
           <div className="form-group">
-            <label>Flat markup (£)</label>
+            <label>Target margin (% of ex. VAT price)</label>
             <input
               type="number"
               min="0"
-              step="0.01"
-              value={draft.markup}
-              onChange={(e) => updateGeneral('markup', toNumber(e.target.value))}
+              max="99.99"
+              step="0.1"
+              value={marginText}
+              onChange={(e) => {
+                setMarginText(e.target.value)
+                updateGeneral('marginRate', e.target.value === '' ? '' : Number(e.target.value) / 100)
+              }}
             />
           </div>
           <div className="form-group">

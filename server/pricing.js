@@ -16,7 +16,7 @@ const MAX_SLABS = 500
 // BQS Quartz Composite price list (2026), £/m² ex. VAT. Source: BQS PRICE LIST 2026.pdf.
 const DEFAULT_PRICING = {
   vatRate: 0.2,
-  markup: 200,
+  marginRate: 0.1, // target margin on the ex-VAT price (0.1 = 10%)
   slabAreaM2: 5.12, // standard slab 320 x 160cm
   // Flat cutting cost by slab quantity (1-4; 4 also applies to larger orders) and thickness
   cuttingCosts: {
@@ -109,12 +109,15 @@ const isNonNegNumber = (v) => typeof v === 'number' && Number.isFinite(v) && v >
 // Checks and cleans a pricing object. Returns { value } or { error }. Unknown fields are dropped.
 function validatePricing(input) {
   if (!input || typeof input !== 'object') return { error: 'Pricing must be an object' }
-  const { vatRate, markup, slabAreaM2, cuttingCosts, slabs } = input
+  const { vatRate, marginRate, slabAreaM2, cuttingCosts, slabs } = input
 
   if (typeof vatRate !== 'number' || !Number.isFinite(vatRate) || vatRate < 0 || vatRate > 1) {
     return { error: 'VAT rate must be between 0% and 100%' }
   }
-  if (!isNonNegNumber(markup)) return { error: 'Markup must be a number of 0 or more' }
+  // Margin must stay below 100%, otherwise the sell price cannot be worked out
+  if (typeof marginRate !== 'number' || !Number.isFinite(marginRate) || marginRate < 0 || marginRate >= 1) {
+    return { error: 'Target margin must be between 0% and under 100%' }
+  }
   if (typeof slabAreaM2 !== 'number' || !Number.isFinite(slabAreaM2) || slabAreaM2 <= 0) {
     return { error: 'Slab area must be greater than 0' }
   }
@@ -154,7 +157,7 @@ function validatePricing(input) {
   }
 
   return {
-    value: { vatRate, markup, slabAreaM2, cuttingCosts: cleanCutting, slabs: cleanSlabs }
+    value: { vatRate, marginRate, slabAreaM2, cuttingCosts: cleanCutting, slabs: cleanSlabs }
   }
 }
 
