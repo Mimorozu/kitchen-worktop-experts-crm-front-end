@@ -60,6 +60,12 @@ export async function generateQuotePdf({ lead, slabName, finish, thickness, quan
   doc.setFontSize(19)
   doc.text('Kitchen Worktop Experts', MARGIN_X, 21)
 
+  // Contact details under the company name
+  doc.setFont(undefined, 'normal')
+  doc.setFontSize(9)
+  doc.setTextColor(220, 220, 230)
+  doc.text('07389 185 503  |  info@kitchenworktopexperts.co.uk', MARGIN_X, 27.5)
+
   doc.setFont(undefined, 'normal')
   doc.setFontSize(10)
   doc.setTextColor(255, 255, 255)
