@@ -1,24 +1,18 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { getLead, updateLead, deleteLead, addLeadActivity, uploadLeadPhoto, deleteLeadPhoto } from '../api/leads'
+import { convertLead } from '../api/jobs'
+import ConvertToJobDialog from '../components/ConvertToJobDialog'
 import Navbar from '../components/Navbar'
+import Sidebar from '../components/Sidebar'
 import JobCalculator from '../components/JobCalculator'
 import SelectedMaterialField from '../components/SelectedMaterialField'
+import { MATERIAL_THICKNESS_OPTIONS, MATERIAL_FINISH_OPTIONS } from '../constants'
 import { logout, errorMessage } from '../api/auth'
 import { STATUSES, SOURCES } from '../constants'
-import { generateInvoicePdf } from '../utils/generateInvoicePdf'
 
 // Pause after typing before a field is saved
 const AUTOSAVE_DELAY_MS = 800
-
-// Statuses where the job checklist applies (the lead is booked)
-const JOB_STATUSES = ['Booked', 'Fitted', 'Invoiced']
-const CHECKLIST = [
-  { name: 'orderPlaced', label: 'Order placed' },
-  { name: 'slabReceived', label: 'Slab received' },
-  { name: 'templateDone', label: 'Template done' },
-  { name: 'cuttingDone', label: 'Cutting done' }
-]
 
 const formatDateTime = (iso) =>
   new Date(iso).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
@@ -43,7 +37,6 @@ const buildForm = (data) => ({
   wallColour: data.wallColour || '',
   specialFeatures: data.specialFeatures || '',
   budget: data.budget || '',
-  timeline: data.timeline || '',
   notes: data.notes || '',
   status: data.status || 'New',
   quoteValue: data.quoteValue || '',
@@ -53,9 +46,11 @@ const buildForm = (data) => ({
   slabReceived: Boolean(data.slabReceived),
   templateDone: Boolean(data.templateDone),
   cuttingDone: Boolean(data.cuttingDone),
-  followUpDate: dateOnly(data.followUpDate),
   warehouseVisitDate: dateOnly(data.warehouseVisitDate),
   selectedMaterial: data.selectedMaterial || '',
+  materialThickness: data.materialThickness || '',
+  materialFinish: data.materialFinish || '',
+  quantity: data.quantity ?? '',
   firstVisitDate: dateOnly(data.firstVisitDate),
   templateDate: dateOnly(data.templateDate),
   installDate: dateOnly(data.installDate),
@@ -72,6 +67,11 @@ export default function LeadDetail() {
   const [noteText, setNoteText] = useState('')
   const timers = useRef({})
   const [addingNote, setAddingNote] = useState(false)
+  const [converting, setConverting] = useState(false)
+  const [convertBusy, setConvertBusy] = useState(false)
+  const [convertError, setConvertError] = useState('')
+  // Kitchen details start collapsed to keep the form short
+  const [kitchenOpen, setKitchenOpen] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [form, setForm] = useState(buildForm({}))
 
@@ -90,11 +90,11 @@ export default function LeadDetail() {
     fetchLead()
   }, [id])
 
-  // Typing saves on its own: each field saves once the user pauses for a moment
+  // Dates save straight away, like the job page. Text and number fields save when they are left (handleFieldBlur).
   const handleChange = (e) => {
-    const { name, value } = e.target
+    const { name, value, type } = e.target
     setForm((f) => ({ ...f, [name]: value }))
-    scheduleSave(name, value)
+    if (type === 'date') saveField(name, value)
   }
 
   const scheduleSave = (name, value) => {
@@ -120,17 +120,23 @@ export default function LeadDetail() {
     }
   }
 
-  // Checklist ticks save straight away, like the dropdowns
-  const handleChecklistToggle = async (name) => {
-    const next = !form[name]
-    setForm((f) => ({ ...f, [name]: next }))
-    setLead((l) => ({ ...l, [name]: next }))
+  // Turns this lead into a job and opens the job. The server checks the lead can be converted.
+  // Shows the payment pop-up. The lead is only converted once the payment is confirmed.
+  // Shows the payment pop-up. The lead is only converted once the payment is confirmed.
+  const handleConvertToJob = () => {
+    setConvertError('')
+    setConverting(true)
+  }
+
+  const handleConfirmConvert = async (payment) => {
+    setConvertBusy(true)
+    setConvertError('')
     try {
-      await updateLead(id, { [name]: next })
+      const job = await convertLead(id, payment)
+      navigate(`/jobs/${job.id}`)
     } catch (err) {
-      setForm((f) => ({ ...f, [name]: !next }))
-      setLead((l) => ({ ...l, [name]: !next }))
-      setError(errorMessage(err, 'Failed to update the checklist'))
+      setConvertError(errorMessage(err, 'Could not convert to job'))
+      setConvertBusy(false)
     }
   }
 
@@ -222,6 +228,8 @@ export default function LeadDetail() {
   return (
     <div>
       <Navbar onLogout={handleLogout} />
+      <div className="app-body">
+      <Sidebar />
       <div className="detail-layout">
       <div className="form-container">
         <div className="detail-header">
@@ -231,10 +239,25 @@ export default function LeadDetail() {
               <div className="reference-number">Ref #{lead.referenceNumber}</div>
             )}
           </div>
-          <span className={`status-badge status-${form.status.toLowerCase().replace(/\s+/g, "-")}`}>
-            {form.status}
-          </span>
+          <div className="detail-header-actions">
+            <span className={`status-badge status-${form.status.toLowerCase().replace(/\s+/g, "-")}`}>
+              {form.status}
+            </span>
+            {form.status !== 'Converted' && (
+              <button type="button" className="convert-job-btn" onClick={handleConvertToJob}>
+                <span className="convert-job-icon" aria-hidden="true">↻</span>
+                Convert to job
+              </button>
+            )}
+          </div>
         </div>
+
+        {lead.status === 'Converted' && (
+          <div className="converted-banner">
+            <span>This lead is now a job.</span>
+            <button type="button" onClick={() => navigate(`/jobs/${lead.jobId}`)}>Open job</button>
+          </div>
+        )}
 
         <h2 className="form-section-title">Customer Details</h2>
         <div className="form-grid">
@@ -269,8 +292,20 @@ export default function LeadDetail() {
         </div>
         </div>
 
-        <h2 className="form-section-title">Kitchen Details</h2>
-        <div className="form-grid">
+        <h2 className="form-section-title">
+          <button
+            type="button"
+            className="section-toggle"
+            aria-expanded={kitchenOpen}
+            aria-controls="kitchen-details"
+            onClick={() => setKitchenOpen((open) => !open)}
+          >
+            Kitchen Details
+            <span className={`section-chevron${kitchenOpen ? ' is-open' : ''}`} aria-hidden="true" />
+          </button>
+        </h2>
+        {kitchenOpen && (
+        <div className="form-grid" id="kitchen-details">
         <div className="form-group">
           <label>Size</label>
           <select name="size" value={form.size} onChange={handleDropdownChange}>
@@ -329,32 +364,54 @@ export default function LeadDetail() {
           <input name="specialFeatures" value={form.specialFeatures} onChange={handleChange} onBlur={handleFieldBlur} />
         </div>
         </div>
+        )}
 
         <h2 className="form-section-title">Dates</h2>
         <div className="form-grid">
         <div className="form-group">
-          <label>Timeline</label>
-          <input name="timeline" value={form.timeline} onChange={handleChange} onBlur={handleFieldBlur} />
-        </div>
-
-        <div className="form-group">
-          <label>Kitchen Install</label>
+          <label>Cabinet Install</label>
           <input name="kitchenInstallDate" type="date" value={form.kitchenInstallDate} onChange={handleChange} onBlur={handleFieldBlur} />
         </div>
 
+        </div>
+
+        <h2 className="form-section-title">Material</h2>
+        <div className="form-grid">
         <div className="form-group">
-          <label>First Visit</label>
-          <input name="firstVisitDate" type="date" value={form.firstVisitDate} onChange={handleChange} onBlur={handleFieldBlur} />
+          <label>Material <span className="required-mark" aria-hidden="true">*</span></label>
+          <SelectedMaterialField
+            value={form.selectedMaterial}
+            onChange={handleMaterialChange}
+            onSave={(value) => {
+              clearTimeout(timers.current.selectedMaterial)
+              saveField('selectedMaterial', value)
+            }}
+          />
         </div>
 
         <div className="form-group">
-          <label>Template Date</label>
-          <input name="templateDate" type="date" value={form.templateDate} onChange={handleChange} onBlur={handleFieldBlur} />
+          <label>Thickness <span className="required-mark" aria-hidden="true">*</span></label>
+          <select name="materialThickness" value={form.materialThickness} onChange={handleDropdownChange}>
+            <option value="">Select thickness</option>
+            {MATERIAL_THICKNESS_OPTIONS.map((t) => (
+              <option key={t} value={t}>{t}</option>
+            ))}
+          </select>
         </div>
 
         <div className="form-group">
-          <label>Worktop Install Date</label>
-          <input name="installDate" type="date" value={form.installDate} onChange={handleChange} onBlur={handleFieldBlur} />
+          <label>Finish <span className="required-mark" aria-hidden="true">*</span></label>
+          <select name="materialFinish" value={form.materialFinish} onChange={handleDropdownChange}>
+            <option value="">Select finish</option>
+            {MATERIAL_FINISH_OPTIONS.map((f) => (
+              <option key={f} value={f}>{f}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="form-group">
+          <label>Quantity <span className="required-mark" aria-hidden="true">*</span></label>
+          <input name="quantity" type="number" min="0" value={form.quantity} onChange={handleChange} onBlur={handleFieldBlur} />
         </div>
         </div>
 
@@ -362,11 +419,16 @@ export default function LeadDetail() {
         <div className="form-grid">
         <div className="form-group">
           <label>Status</label>
-          <select name="status" value={form.status} onChange={handleDropdownChange}>
+          <select name="status" value={form.status} onChange={handleDropdownChange} disabled={form.status === 'Converted'}>
             {STATUSES.map(s => (
               <option key={s} value={s}>{s}</option>
             ))}
           </select>
+        </div>
+
+        <div className="form-group">
+          <label>First Visit</label>
+          <input name="firstVisitDate" type="date" value={form.firstVisitDate} onChange={handleChange} onBlur={handleFieldBlur} />
         </div>
 
         <div className="form-group">
@@ -376,23 +438,6 @@ export default function LeadDetail() {
               <option key={s} value={s}>{s}</option>
             ))}
           </select>
-        </div>
-
-        <div className="form-group">
-          <label>Quote Value (£, inc. VAT){lead.quoteLockedAt ? ' · locked' : ''}</label>
-          <input
-            name="quoteValue"
-            type="number"
-            value={form.quoteValue}
-            onChange={handleChange}
-            onBlur={handleFieldBlur}
-            disabled={Boolean(lead.quoteLockedAt)}
-          />
-        </div>
-
-        <div className="form-group">
-          <label>Full payment received</label>
-          <input name="paidAt" type="date" value={form.paidAt} onChange={handleChange} onBlur={handleFieldBlur} />
         </div>
 
         {form.status === 'Lost' && (
@@ -407,22 +452,6 @@ export default function LeadDetail() {
           <input name="warehouseVisitDate" type="date" value={form.warehouseVisitDate} onChange={handleChange} onBlur={handleFieldBlur} />
         </div>
 
-        <div className="form-group">
-          <label>Follow-up Date</label>
-          <input name="followUpDate" type="date" value={form.followUpDate} onChange={handleChange} onBlur={handleFieldBlur} />
-        </div>
-
-        <div className="form-group">
-          <label>Selected Material</label>
-          <SelectedMaterialField
-            value={form.selectedMaterial}
-            onChange={handleMaterialChange}
-            onSave={(value) => {
-              clearTimeout(timers.current.selectedMaterial)
-              saveField('selectedMaterial', value)
-            }}
-          />
-        </div>
 
         <div className="form-group form-group-full">
           <label>Notes</label>
@@ -430,34 +459,14 @@ export default function LeadDetail() {
         </div>
         </div>
 
-        {JOB_STATUSES.includes(form.status) && (
-          <>
-            <h2 className="form-section-title">Job</h2>
-            <div className="checklist">
-              {CHECKLIST.map((item) => (
-                <label key={item.name} className="checklist-item">
-                  <input
-                    type="checkbox"
-                    checked={form[item.name]}
-                    onChange={() => handleChecklistToggle(item.name)}
-                  />
-                  {item.label}
-                </label>
-              ))}
-            </div>
-            {lead.invoiceNumber ? (
-              <div className="invoice-block">
-                <span>Invoice {lead.invoiceNumber}</span>
-                <button type="button" className="export-quote-btn" onClick={() => generateInvoicePdf(lead)}>
-                  Download invoice (PDF)
-                </button>
-              </div>
-            ) : (
-              form.status === 'Fitted' && (
-                <p className="activity-empty">Set the status to Invoiced to issue the invoice number.</p>
-              )
-            )}
-          </>
+        {converting && (
+          <ConvertToJobDialog
+            busy={convertBusy}
+            error={convertError}
+            initialCabinetInstallDate={form.kitchenInstallDate}
+            onCancel={() => setConverting(false)}
+            onConfirm={handleConfirmConvert}
+          />
         )}
 
         {error && <p className="error">{error}</p>}
@@ -472,11 +481,12 @@ export default function LeadDetail() {
         <JobCalculator
           lead={lead}
           quoteLocked={Boolean(lead.quoteLockedAt)}
-          onUseQuote={async (value) => {
-            setForm((f) => ({ ...f, quoteValue: value }))
+          onUseQuote={async (value, material) => {
+            // Writes the quote and the calculator's material choices into the Material section
+            setForm((f) => ({ ...f, quoteValue: value, ...material }))
             setError('')
             try {
-              const updated = await updateLead(id, { quoteValue: value })
+              const updated = await updateLead(id, { quoteValue: value, ...material })
               setLead((l) => ({ ...l, ...updated }))
             } catch (err) {
               setError(errorMessage(err, 'Failed to save the quote value'))
@@ -549,6 +559,7 @@ export default function LeadDetail() {
             )}
           </div>
         </div>
+      </div>
       </div>
       </div>
     </div>

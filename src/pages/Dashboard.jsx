@@ -1,31 +1,18 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { getAllLeads, updateLead } from '../api/leads'
+import { getAllLeads } from '../api/leads'
 import { logout } from '../api/auth'
 import Navbar from '../components/Navbar'
 import Sidebar from '../components/Sidebar'
-import KanbanBoard from '../components/KanbanBoard'
 import { STATUSES } from '../constants'
+import LeadRow from '../components/LeadRow'
+import { isDue } from '../utils/leads'
 
-const todayISO = () => new Date().toISOString().slice(0, 10)
-
-const isDue = (lead) =>
-  lead.followUpDate && lead.followUpDate <= todayISO() && lead.status !== 'Fitted' &&
-  lead.status !== 'Invoiced' && lead.status !== 'Lost'
-
-// First uploaded image on the lead, used as its avatar. PDFs are skipped.
-const avatarPhoto = (lead) =>
-  (lead.photos || []).find((p) => /\.(jpe?g|png|webp)$/i.test(p.filename || ''))
-
-// Up to two initials from the name, shown when the lead has no image
-const initials = (name = '') =>
-  name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() || '').join('') || '?'
 
 export default function Dashboard() {
   const [leads, setLeads] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [view, setView] = useState('table')
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
   const [sortKey, setSortKey] = useState('createdAt')
@@ -51,17 +38,6 @@ export default function Dashboard() {
     navigate('/login')
   }
 
-  const handleStatusChange = async (leadId, status) => {
-    const prev = leads
-    setLeads((ls) => ls.map((l) => (l.id === leadId ? { ...l, status } : l)))
-    try {
-      await updateLead(leadId, { status })
-    } catch {
-      setLeads(prev)
-      setError('Failed to update status')
-    }
-  }
-
   const handleSort = (key) => {
     if (sortKey === key) {
       setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))
@@ -71,9 +47,12 @@ export default function Dashboard() {
     }
   }
 
+  // Converted leads are jobs now, so they leave the lead board
+  const boardLeads = useMemo(() => leads.filter((l) => l.status !== 'Converted'), [leads])
+
   const visibleLeads = useMemo(() => {
     const term = search.trim().toLowerCase()
-    let result = leads.filter((lead) => {
+    let result = boardLeads.filter((lead) => {
       const matchesTerm = !term ||
         lead.name?.toLowerCase().includes(term) ||
         lead.email?.toLowerCase().includes(term) ||
@@ -91,9 +70,9 @@ export default function Dashboard() {
     })
 
     return result
-  }, [leads, search, statusFilter, sortKey, sortDir])
+  }, [boardLeads, search, statusFilter, sortKey, sortDir])
 
-  const dueCount = useMemo(() => leads.filter(isDue).length, [leads])
+  const dueCount = useMemo(() => boardLeads.filter(isDue).length, [boardLeads])
 
   const sortIndicator = (key) => (sortKey === key ? (sortDir === 'asc' ? ' ▲' : ' ▼') : '')
 
@@ -109,20 +88,6 @@ export default function Dashboard() {
           <div className="dashboard-header">
             <h1>Leads</h1>
             <div className="dashboard-header-actions">
-              <div className="view-toggle">
-                <button
-                  className={view === 'table' ? 'active' : ''}
-                  onClick={() => setView('table')}
-                >
-                  Table
-                </button>
-                <button
-                  className={view === 'board' ? 'active' : ''}
-                  onClick={() => setView('board')}
-                >
-                  Board
-                </button>
-              </div>
               <button onClick={() => navigate('/leads/new')}>+ New Lead</button>
             </div>
           </div>
@@ -146,8 +111,7 @@ export default function Dashboard() {
             )}
           </div>
 
-          {view === 'table' ? (
-            <div className="table-scroll">
+          <div className="table-scroll">
             <table className="leads-table">
               <thead>
                 <tr>
@@ -155,54 +119,28 @@ export default function Dashboard() {
                   <th className="sortable" onClick={() => handleSort('name')}>Name{sortIndicator('name')}</th>
                   <th>Job</th>
                   <th className="sortable" onClick={() => handleSort('status')}>Status{sortIndicator('status')}</th>
+                  <th>To do</th>
                   <th className="sortable" onClick={() => handleSort('createdAt')}>Date{sortIndicator('createdAt')}</th>
                 </tr>
               </thead>
               <tbody>
                 {visibleLeads.map((lead) => (
-                  <tr
-                    key={lead.id}
-                    onClick={() => navigate(`/leads/${lead.id}`)}
-                    className="lead-row"
-                  >
-                    <td className="lead-avatar-col">
-                      {avatarPhoto(lead) ? (
-                        <img className="lead-avatar" src={avatarPhoto(lead).url} alt="" />
-                      ) : (
-                        <span className="lead-avatar lead-avatar-fallback" aria-hidden="true">{initials(lead.name)}</span>
-                      )}
-                    </td>
-                    <td className="lead-name-col">
-                      {lead.name}
-                      {isDue(lead) && <span className="due-dot" title="Follow-up due" />}
-                      {lead.email && <span className="lead-sub">{lead.email}</span>}
-                      {lead.phone && <span className="lead-sub">{lead.phone}</span>}
-                    </td>
-                    <td className="lead-job-col">
-                      {lead.postcode}
-                      {(lead.material || lead.size) && (
-                        <span className="lead-sub">{[lead.material, lead.size].filter(Boolean).join(' · ')}</span>
-                      )}
-                    </td>
+                  <LeadRow key={lead.id} lead={lead} onOpen={(id) => navigate(`/leads/${id}`)}>
                     <td>
-                      <span className={`status-badge status-${lead.status.toLowerCase().replace(/\s+/g, "-")}`}>
-                        {lead.status}
-                      </span>
+                      {/* New leads need an appointment; the to-do clears once the status moves on */}
+                      {lead.status === 'New' && <span className="todo-tag">Book appointment</span>}
                     </td>
                     <td className="lead-date-col">{new Date(lead.createdAt).toLocaleDateString('en-GB')}</td>
-                  </tr>
+                  </LeadRow>
                 ))}
                 {visibleLeads.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="empty-cell">No leads match your filters.</td>
+                    <td colSpan={7} className="empty-cell">No leads match your filters.</td>
                   </tr>
                 )}
               </tbody>
             </table>
-            </div>
-          ) : (
-            <KanbanBoard leads={visibleLeads} onStatusChange={handleStatusChange} />
-          )}
+          </div>
         </div>
       </div>
     </div>

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { createLead } from '../api/leads'
 import Navbar from '../components/Navbar'
+import Sidebar from '../components/Sidebar'
 import SelectedMaterialField from '../components/SelectedMaterialField'
 import { logout } from '../api/auth'
 import { SOURCES } from '../constants'
@@ -26,7 +27,6 @@ export default function NewLead() {
     wallColour: '',
     specialFeatures: '',
     budget: '',
-    timeline: '',
     notes: '',
     followUpDate: '',
     warehouseVisitDate: '',
@@ -59,6 +59,9 @@ export default function NewLead() {
   return (
     <div>
       <Navbar onLogout={handleLogout} />
+      <div className="app-body">
+      <Sidebar />
+      <div className="detail-layout">
       <div className="form-container">
         <h1>New Lead</h1>
         <form onSubmit={handleSubmit}>
@@ -162,12 +165,7 @@ export default function NewLead() {
           <h2 className="form-section-title">Dates</h2>
           <div className="form-grid">
           <div className="form-group">
-            <label>Timeline</label>
-            <input name="timeline" value={form.timeline} onChange={handleChange} />
-          </div>
-
-          <div className="form-group">
-            <label>Kitchen Install</label>
+            <label>Cabinet Install</label>
             <input name="kitchenInstallDate" type="date" value={form.kitchenInstallDate} onChange={handleChange} />
           </div>
 
@@ -217,6 +215,8 @@ export default function NewLead() {
           </div>
 
         </form>
+      </div>
+      </div>
       </div>
     </div>
   )

@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getAllLeads } from '../api/leads'
+import { getAllJobs } from '../api/jobs'
 import { logout } from '../api/auth'
 import Navbar from '../components/Navbar'
 import Sidebar from '../components/Sidebar'
@@ -10,21 +11,24 @@ const currency = (n) => `£${n.toLocaleString('en-GB', { maximumFractionDigits: 
 
 export default function Reports() {
   const [leads, setLeads] = useState([])
+  const [jobs, setJobs] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const navigate = useNavigate()
 
   useEffect(() => {
-    const fetchLeads = async () => {
+    const fetchData = async () => {
       try {
-        setLeads(await getAllLeads())
+        const [leadData, jobData] = await Promise.all([getAllLeads(), getAllJobs()])
+        setLeads(leadData)
+        setJobs(jobData)
       } catch {
-        setError('Failed to load leads')
+        setError('Failed to load reports')
       } finally {
         setLoading(false)
       }
     }
-    fetchLeads()
+    fetchData()
   }, [])
 
   const handleLogout = () => {
@@ -44,21 +48,20 @@ export default function Reports() {
       return { label: source, count, pct: total ? (count / total) * 100 : 0 }
     }).filter((s) => s.count > 0)
 
+    // Open leads only: converted leads are jobs now and lost leads are out
     const pipelineValue = leads
-      .filter((l) => l.status !== 'Lost')
+      .filter((l) => l.status !== 'Lost' && l.status !== 'Converted')
       .reduce((sum, l) => sum + (parseFloat(l.quoteValue) || 0), 0)
 
-    const wonValue = leads
-      .filter((l) => ['Booked', 'Fitted', 'Invoiced'].includes(l.status))
-      .reduce((sum, l) => sum + (parseFloat(l.quoteValue) || 0), 0)
+    const wonValue = jobs.reduce((sum, j) => sum + (parseFloat(j.quoteValue) || 0), 0)
 
     const lostCount = leads.filter((l) => l.status === 'Lost').length
-    const wonCount = leads.filter((l) => ['Booked', 'Fitted', 'Invoiced'].includes(l.status)).length
+    const wonCount = leads.filter((l) => l.status === 'Converted').length
     const closedCount = wonCount + lostCount
     const winRate = closedCount ? (wonCount / closedCount) * 100 : 0
 
     return { total, byStatus, bySource, pipelineValue, wonValue, winRate }
-  }, [leads])
+  }, [leads, jobs])
 
   if (loading) return <p className="loading">Loading reports...</p>
   if (error) return <p className="error">{error}</p>

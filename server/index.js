@@ -8,6 +8,8 @@ import { fileURLToPath } from 'url'
 import * as store from './data.js'
 import * as pricing from './pricing.js'
 import * as auth from './auth.js'
+import * as workflow from './jobWorkflow.js'
+import { sendMail } from './mailer.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const uploadsDir = path.join(__dirname, 'uploads')
@@ -47,10 +49,75 @@ app.post('/api/auth/reset', auth.resetPassword)
 
 // Everything below needs a signed-in user
 app.use('/api/leads', auth.requireAuth)
+app.use('/api/jobs', auth.requireAuth)
+app.use('/api/fabricators', auth.requireAuth)
 app.use('/api/pricing', auth.requireAuth)
 
 app.get('/api/leads', (req, res) => {
   res.json(store.getAll())
+})
+
+app.get('/api/jobs', (req, res) => {
+  res.json(store.getJobs())
+})
+
+app.get('/api/jobs/:id', (req, res) => {
+  const job = store.getJobById(req.params.id)
+  if (!job) return res.status(404).json({ message: 'Job not found' })
+  res.json(job)
+})
+
+// Purchase orders are only added through their own route, never through a job update
+app.put('/api/jobs/:id', async (req, res) => {
+  const existing = store.getJobById(req.params.id)
+  if (!existing) return res.status(404).json({ message: 'Job not found' })
+  const { purchaseOrders, ...changes } = req.body || {}
+  // A job can only be given a fabricator that exists, or none
+  if (changes.fabricatorId !== undefined && changes.fabricatorId !== null && !store.getFabricatorById(changes.fabricatorId)) {
+    return res.status(400).json({ message: 'Choose a fabricator from the list' })
+  }
+  const check = workflow.checkJobUpdate(existing, changes, store.getJobs())
+  if (check.error) return res.status(400).json({ message: check.error })
+  const updated = store.updateJob(req.params.id, { ...changes, ...check.data })
+  // Install confirmed for the job's current date: tell the fabricator, once per date
+  const confirmedToday = changes.cabinetInstallConfirmedFor && changes.cabinetInstallConfirmedFor === updated.cabinetInstallDate
+  if (confirmedToday && updated.fabricatorId && updated.installCompletedSentFor !== updated.cabinetInstallDate) {
+    const email = workflow.buildInstallCompletedEmail(updated, store.getFabricatorById(updated.fabricatorId))
+    if (email) {
+      try {
+        await sendMail(email)
+        store.updateJob(req.params.id, { installCompletedSentFor: updated.cabinetInstallDate })
+      } catch (err) {
+        console.error('[mail] install completed email failed', err)
+      }
+    }
+  }
+  res.json(store.getJobById(req.params.id))
+})
+
+app.get('/api/fabricators', (req, res) => {
+  res.json(store.getFabricators())
+})
+
+app.post('/api/fabricators', (req, res) => {
+  const error = workflow.checkFabricator(req.body)
+  if (error) return res.status(400).json({ message: error })
+  res.status(201).json(store.addFabricator(req.body))
+})
+
+app.put('/api/fabricators/:id', (req, res) => {
+  if (!store.getFabricatorById(req.params.id)) return res.status(404).json({ message: 'Fabricator not found' })
+  const error = workflow.checkFabricator({ ...store.getFabricatorById(req.params.id), ...req.body })
+  if (error) return res.status(400).json({ message: error })
+  res.json(store.updateFabricator(req.params.id, req.body))
+})
+
+app.post('/api/jobs/:id/purchase-orders', (req, res) => {
+  const job = store.getJobById(req.params.id)
+  if (!job) return res.status(404).json({ message: 'Job not found' })
+  const error = workflow.checkPurchaseOrder(req.body)
+  if (error) return res.status(400).json({ message: error })
+  res.status(201).json(store.addPurchaseOrder(job.id, { subcontractor: req.body.subcontractor.trim() }))
 })
 
 app.get('/api/leads/:id', (req, res) => {
@@ -65,9 +132,26 @@ app.post('/api/leads', (req, res) => {
 })
 
 app.put('/api/leads/:id', (req, res) => {
+  const existing = store.getById(req.params.id)
+  if (!existing) return res.status(404).json({ message: 'Lead not found' })
+  const statusError = workflow.checkLeadStatus(existing, req.body.status)
+  if (statusError) return res.status(400).json({ message: statusError })
   const lead = store.update(req.params.id, req.body)
   if (!lead) return res.status(404).json({ message: 'Lead not found' })
   res.json(lead)
+})
+
+// Turns a quoted lead into a job. The lead leaves the lead board and keeps a link to its job.
+app.post('/api/leads/:id/convert', (req, res) => {
+  const lead = store.getById(req.params.id)
+  if (!lead) return res.status(404).json({ message: 'Lead not found' })
+  const error = workflow.checkConvert(lead) || workflow.checkPayment(req.body) || workflow.checkConversionDates(req.body)
+  if (error) return res.status(400).json({ message: error })
+  res.status(201).json(store.convertLead(req.params.id, {
+    paymentAmount: Number(req.body.paymentAmount),
+    paymentDate: req.body.paymentDate,
+    cabinetInstallDate: req.body.cabinetInstallDate
+  }))
 })
 
 app.delete('/api/leads/:id', (req, res) => {

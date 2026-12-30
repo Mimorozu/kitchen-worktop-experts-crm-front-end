@@ -1,157 +1,47 @@
-let leads = [
-  {
+import { formatPurchaseOrderNumber } from './jobWorkflow.js'
+
+// One random test lead, so the app has something to look at. Recreated on each server start.
+const pick = (list) => list[Math.floor(Math.random() * list.length)]
+const randomDigits = (n) => Array.from({ length: n }, () => Math.floor(Math.random() * 10)).join('')
+const randomTestLead = () => {
+  const first = pick(['Alex', 'Sam', 'Jordan', 'Riley', 'Casey', 'Morgan', 'Taylor', 'Jamie'])
+  const last = pick(['Brooks', 'Patel', 'Khan', 'Walsh', 'Green', 'Hughes', 'Kaur', 'Doyle'])
+  const name = `${first} ${last}`
+  return {
     id: '1',
     referenceNumber: '0065',
-    name: 'Sarah Whitfield',
-    email: 'sarah.whitfield@example.com',
-    phone: '07700 900123',
-    addressLine1: '14 Elm Grove',
+    name,
+    email: `${first}.${last}${randomDigits(2)}@example.com`.toLowerCase(),
+    phone: `07700 ${randomDigits(6)}`,
+    addressLine1: `${randomDigits(2)} ${pick(['Elm Grove', 'Kings Road', 'Riverside Court', 'Northgate Street'])}`,
     addressLine2: '',
-    postcode: 'SW1A 1AA',
-    size: 'Medium',
-    material: 'Quartz',
-    quartzStyle: 'Calacatta Gold',
-    kitchenColour: 'White',
-    kitchenStyle: 'Shaker',
-    floorColour: 'Light Oak',
-    handleColour: 'Brushed Brass',
-    wallColour: 'Soft Grey',
-    specialFeatures: 'Under-cabinet lighting',
-    budget: '£3000-4000',
-    timeline: '2-4 weeks',
-    notes: 'Prefers morning site visits.',
+    postcode: `${pick(['SW1A', 'M1', 'B2', 'LS1'])} ${randomDigits(1)}${pick(['AA', 'AB', 'QA', 'WP'])}`,
+    size: pick(['Small', 'Medium', 'Large']),
+    material: pick(['Quartz', 'Granite', 'Porcelain']),
+    quartzStyle: '', kitchenColour: pick(['White', 'Sage Green', 'Navy Blue', 'Anthracite Grey']),
+    kitchenStyle: pick(['Shaker', 'Modern Handleless', 'Traditional']),
+    floorColour: '', handleColour: '', wallColour: '', specialFeatures: '',
+    budget: pick(['£2000-2500', '£3000-4000', '£5000-6000']),
+    timeline: pick(['ASAP', '2 weeks', '1-2 months']),
+    notes: 'Random test lead.',
     status: 'New',
-    quoteValue: '',
-    followUpDate: '',
-    warehouseVisitDate: '',
-    selectedMaterial: 'Arctic',
-    templateDate: '',
-    installDate: '',
-    kitchenInstallDate: '',
-    source: 'Website',
-    photos: [],
-    createdAt: '2026-07-28T09:15:00.000Z',
-    activityLog: [
-      { id: 'a1', type: 'created', message: 'Lead created', createdAt: '2026-07-28T09:15:00.000Z' }
-    ]
-  },
-  {
-    id: '2',
-    referenceNumber: '0066',
-    name: 'Marcus Reid',
-    email: 'marcus.reid@example.com',
-    phone: '07700 900456',
-    addressLine1: '2 Riverside Court',
-    addressLine2: 'Flat 5',
-    postcode: 'M1 4WP',
-    size: 'Large',
-    material: 'Granite',
-    quartzStyle: '',
-    kitchenColour: 'Anthracite Grey',
-    kitchenStyle: 'Modern Handleless',
-    floorColour: 'Dark Walnut',
-    handleColour: '',
-    wallColour: 'White',
-    specialFeatures: 'Waterfall edge island',
-    budget: '£5000-6000',
-    timeline: 'ASAP',
-    notes: 'Kitchen extension, worktop needed before fitters finish.',
-    status: 'Quoted',
-    quoteValue: '5400',
-    followUpDate: '2026-08-06',
-    warehouseVisitDate: '2026-07-29',
-    selectedMaterial: 'Roma',
-    templateDate: '2026-08-01',
-    installDate: '',
-    kitchenInstallDate: '',
-    source: 'Referral',
-    photos: [],
-    createdAt: '2026-07-25T13:40:00.000Z',
-    activityLog: [
-      { id: 'a2', type: 'created', message: 'Lead created', createdAt: '2026-07-25T13:40:00.000Z' },
-      { id: 'a3', type: 'status', message: 'Status changed to Quoted', createdAt: '2026-07-27T10:05:00.000Z' }
-    ]
-  },
-  {
-    id: '3',
-    referenceNumber: '0067',
-    name: 'Priya Nair',
-    email: 'priya.nair@example.com',
-    phone: '07700 900789',
-    addressLine1: '81 Kings Road',
-    addressLine2: '',
-    postcode: 'B2 4QA',
-    size: 'Small',
-    material: 'Porcelain',
-    quartzStyle: '',
-    kitchenColour: 'Sage Green',
-    kitchenStyle: 'Traditional',
-    floorColour: 'Terracotta Tile',
-    handleColour: 'Antique Brass',
-    wallColour: 'Cream',
-    specialFeatures: '',
-    budget: '£2000-2500',
-    timeline: '1-2 months',
-    notes: '',
-    status: 'Contacted',
-    quoteValue: '',
-    followUpDate: '2026-08-04',
-    warehouseVisitDate: '',
-    selectedMaterial: '',
-    templateDate: '',
-    installDate: '',
-    kitchenInstallDate: '',
-    source: 'Phone',
-    photos: [],
-    createdAt: '2026-07-30T16:20:00.000Z',
-    activityLog: [
-      { id: 'a4', type: 'created', message: 'Lead created', createdAt: '2026-07-30T16:20:00.000Z' },
-      { id: 'a5', type: 'status', message: 'Status changed to Contacted', createdAt: '2026-07-31T11:00:00.000Z' }
-    ]
-  },
-  {
-    id: '4',
-    referenceNumber: '0068',
-    name: 'Daniel Osei',
-    email: 'daniel.osei@example.com',
-    phone: '07700 900321',
-    addressLine1: '27 Northgate Street',
-    addressLine2: '',
-    postcode: 'LS1 2AB',
-    size: 'Medium',
-    material: 'Quartz',
-    quartzStyle: 'Pure White',
-    kitchenColour: 'Navy Blue',
-    kitchenStyle: 'Shaker',
-    floorColour: 'Grey Stone',
-    handleColour: 'Matte Black',
-    wallColour: 'Pale Blue',
-    specialFeatures: 'Integrated wine rack',
-    budget: '£3500-4200',
-    timeline: '2 weeks',
-    notes: 'Fitter needs parking permit for the street.',
-    status: 'Booked',
-    quoteValue: '3900',
-    followUpDate: '',
-    warehouseVisitDate: '2026-08-05',
-    selectedMaterial: 'Onyx Marble',
-    templateDate: '2026-08-08',
-    installDate: '2026-08-12',
-    kitchenInstallDate: '2026-08-14',
-    source: 'Website',
-    photos: [],
-    createdAt: '2026-07-20T10:00:00.000Z',
-    activityLog: [
-      { id: 'a6', type: 'created', message: 'Lead created', createdAt: '2026-07-20T10:00:00.000Z' },
-      { id: 'a7', type: 'status', message: 'Status changed to Quoted', createdAt: '2026-07-21T09:00:00.000Z' },
-      { id: 'a8', type: 'status', message: 'Status changed to Booked', createdAt: '2026-07-23T15:30:00.000Z' }
-    ]
+    quoteValue: '', followUpDate: '', warehouseVisitDate: '', selectedMaterial: '', materialThickness: '', materialFinish: '', quantity: '', templateDate: '',
+    installDate: '', kitchenInstallDate: '', source: pick(['Website', 'Referral', 'Phone']), photos: [],
+    createdAt: new Date().toISOString(),
+    activityLog: [{ id: 'a1', type: 'created', message: 'Lead created', createdAt: new Date().toISOString() }]
   }
-]
+}
 
-let nextId = 5
-let nextActivityId = 9
-let nextReferenceNumber = 69
+// Two random test leads, so the app has something to look at. Recreated on each server start.
+const secondTestLead = { ...randomTestLead(), id: '2', referenceNumber: '0066' }
+secondTestLead.activityLog = [{ ...secondTestLead.activityLog[0], id: 'a2' }]
+let leads = [randomTestLead(), secondTestLead]
+
+let nextId = 3
+let nextActivityId = 3
+let nextReferenceNumber = 67
+// Purchase order numbers continue from PO000062
+let nextPurchaseOrderNumber = 62
 
 export const getAll = () => leads
 
@@ -163,7 +53,7 @@ export const create = (data) => {
     referenceNumber: String(nextReferenceNumber++).padStart(4, '0'),
     name: '', email: '', phone: '', addressLine1: '', addressLine2: '', postcode: '', size: '', material: '',
     quartzStyle: '', kitchenColour: '', kitchenStyle: '', floorColour: '', handleColour: '', wallColour: '', specialFeatures: '', budget: '', timeline: '', notes: '', status: 'New',
-    quoteValue: '', followUpDate: '', warehouseVisitDate: '', selectedMaterial: '', templateDate: '', installDate: '', kitchenInstallDate: '', source: 'Website', photos: [],
+    quoteValue: '', followUpDate: '', warehouseVisitDate: '', selectedMaterial: '', materialThickness: '', materialFinish: '', quantity: '', templateDate: '', installDate: '', kitchenInstallDate: '', source: 'Website', photos: [],
     ...data,
     createdAt: new Date().toISOString(),
     activityLog: [
@@ -221,3 +111,150 @@ export const removePhoto = (id, photoId) => {
   lead.photos = (lead.photos || []).filter((p) => p.id !== photoId)
   return photo || null
 }
+
+// ---- Jobs: a lead becomes a job when it converts. The job keeps its own copy of the customer details ----
+
+let jobs = []
+let nextJobId = 1
+// Job reference numbers start at 000185 and count up for each conversion
+let nextJobReference = 185
+
+export const getJobs = () => jobs
+
+export const getJobById = (id) => jobs.find((j) => j.id === id)
+
+// Fabricators: the companies jobs are assigned to
+// Test fabricator seeded so it survives API restarts (local mock only)
+let fabricators = [
+  { id: 'f1', name: 'test fabz ltd', contact: 'Ethan Test', email: 'mimorozu@gmail.com', phone: '07389185503' }
+]
+let nextFabricatorId = 2
+
+export const getFabricators = () => fabricators
+
+export const getFabricatorById = (id) => fabricators.find((f) => f.id === id)
+
+const cleanFabricator = (data) => ({
+  name: String(data.name || '').trim(),
+  contact: String(data.contact || '').trim(),
+  email: String(data.email || '').trim(),
+  phone: String(data.phone || '').trim()
+})
+
+export const addFabricator = (data) => {
+  const fabricator = { id: `f${nextFabricatorId++}`, ...cleanFabricator(data) }
+  fabricators.push(fabricator)
+  return fabricator
+}
+
+export const updateFabricator = (id, data) => {
+  const fabricator = fabricators.find((f) => f.id === id)
+  if (!fabricator) return null
+  Object.assign(fabricator, cleanFabricator({ ...fabricator, ...data }))
+  return fabricator
+}
+
+const createJobFromLead = (lead, status) => {
+  const now = new Date().toISOString()
+  const job = {
+    id: `j${nextJobId++}`,
+    leadId: lead.id,
+    reference: String(nextJobReference++).padStart(6, '0'),
+    name: lead.name,
+    email: lead.email,
+    phone: lead.phone,
+    addressLine1: lead.addressLine1 || '',
+    addressLine2: lead.addressLine2 || '',
+    postcode: lead.postcode,
+    size: lead.size || '',
+    material: lead.material || '',
+    selectedMaterial: lead.selectedMaterial || '',
+    // Material details, set on the lead and copied to the job on conversion
+    quantity: lead.quantity === '' || lead.quantity == null ? '' : Number(lead.quantity),
+    materialName: lead.selectedMaterial || lead.material || '',
+    materialThickness: lead.materialThickness || '',
+    materialFinish: lead.materialFinish || '',
+    quoteValue: Number(lead.quoteValue) || 0,
+    status,
+    templateDate: lead.templateDate || '',
+    installDate: lead.installDate || '',
+    cabinetInstallDate: '',
+    paidAt: '',
+    invoiceNumber: null,
+    invoicedAt: null,
+    orderPlaced: false,
+    slabReceived: false,
+    templateDone: false,
+    cuttingDone: false,
+    purchaseOrders: [],
+    // Test fabricator assigned automatically to every new job (local mock only)
+    fabricatorId: 'f1',
+    notes: '',
+    createdAt: now,
+    activityLog: [{ id: `a${nextActivityId++}`, type: 'created', message: 'Job created', createdAt: now }]
+  }
+  jobs.push(job)
+  return job
+}
+
+// Converts a lead into a job. Caller checks the lead first (checkConvert).
+export const convertLead = (id, payment) => {
+  const lead = leads.find((l) => l.id === id)
+  if (!lead) return null
+  const now = new Date().toISOString()
+  const job = createJobFromLead(lead, 'Booked')
+  // Payment taken when the lead is converted
+  job.paymentAmount = payment.paymentAmount
+  job.paymentDate = payment.paymentDate
+  // Cabinet install date confirmed at conversion; shows on the job card and the purchase order
+  job.cabinetInstallDate = payment.cabinetInstallDate
+  lead.activityLog.push({ id: `a${nextActivityId++}`, type: 'status', message: `Converted to job ${job.id}`, createdAt: now })
+  lead.status = 'Converted'
+  lead.jobId = job.id
+  lead.quoteLockedAt = now
+  return job
+}
+
+// Records a purchase order on a job and returns it
+export const addPurchaseOrder = (jobId, { subcontractor }) => {
+  const job = jobs.find((j) => j.id === jobId)
+  if (!job) return null
+  const po = {
+    id: `po${nextPurchaseOrderNumber}`,
+    number: formatPurchaseOrderNumber(nextPurchaseOrderNumber++),
+    subcontractor,
+    createdAt: new Date().toISOString()
+  }
+  job.purchaseOrders = [...(job.purchaseOrders || []), po]
+  job.activityLog.push({ id: `a${nextActivityId++}`, type: 'purchase-order', message: `Purchase order ${po.number} raised for ${subcontractor}`, createdAt: po.createdAt })
+  return po
+}
+
+export const updateJob = (id, changes) => {
+  const job = jobs.find((j) => j.id === id)
+  if (!job) return null
+  if (changes.status && changes.status !== job.status) {
+    job.activityLog.push({
+      id: `a${nextActivityId++}`,
+      type: 'status',
+      message: `Status changed to ${changes.status}`,
+      createdAt: new Date().toISOString()
+    })
+  }
+  Object.assign(job, changes)
+  return job
+}
+
+// Seed: leads that were already booked become jobs, so the local app matches the new model
+const seedJobs = () => {
+  for (const lead of leads) {
+    if (['Booked', 'Fitted', 'Invoiced'].includes(lead.status)) {
+      const status = lead.status
+      const job = createJobFromLead(lead, status)
+      lead.status = 'Converted'
+      lead.jobId = job.id
+      lead.quoteLockedAt = lead.quoteLockedAt || new Date().toISOString()
+    }
+  }
+}
+seedJobs()
