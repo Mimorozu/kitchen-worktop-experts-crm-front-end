@@ -1,0 +1,42 @@
+// Lead helpers shared by the leads and jobs tables
+
+export const todayISO = () => new Date().toISOString().slice(0, 10)
+
+// A lead needs a follow-up when its date has arrived and it is still open
+export const isDue = (lead) =>
+  lead.followUpDate && lead.followUpDate <= todayISO() && lead.status !== 'Converted' && lead.status !== 'Lost'
+
+// Whole days from today to an ISO date (negative when it has passed), using local calendar days
+export const daysUntil = (isoDate) => {
+  const [y, m, d] = isoDate.split('-').map(Number)
+  const target = Date.UTC(y, m - 1, d)
+  const now = new Date()
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
+  return Math.round((target - today) / 86400000)
+}
+
+// Countdown text for a date: "12 days", "Today", "1 day ago"
+export const countdownLabel = (isoDate) => {
+  if (!isoDate) return '-'
+  const days = daysUntil(isoDate)
+  if (days === 0) return 'Today'
+  const unit = Math.abs(days) === 1 ? 'day' : 'days'
+  return days > 0 ? `${days} ${unit}` : `${Math.abs(days)} ${unit} ago`
+}
+
+// A job's cabinet install falls today and nobody has confirmed that date yet
+export const isCabinetInstallToday = (job) =>
+  Boolean(job.cabinetInstallDate) &&
+  job.cabinetInstallDate === todayISO() &&
+  job.cabinetInstallConfirmedFor !== job.cabinetInstallDate
+
+// First uploaded image on the lead, used as its avatar. PDFs are skipped.
+export const avatarPhoto = (lead) =>
+  (lead.photos || []).find((p) => /\.(jpe?g|png|webp)$/i.test(p.filename || ''))
+
+// Street address lines joined for display; the postcode is shown in the Job column
+export const addressOf = (lead) => [lead.addressLine1, lead.addressLine2].filter(Boolean).join(', ')
+
+// Up to two initials from the name, shown when the lead has no image
+export const initials = (name = '') =>
+  name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() || '').join('') || '?'

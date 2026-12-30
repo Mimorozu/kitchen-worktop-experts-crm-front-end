@@ -3,6 +3,8 @@ import { useLocation, useNavigate } from 'react-router-dom'
 const NAV_ITEMS = [
   { label: 'Leads', path: '/' },
   { label: 'Jobs', path: '/jobs' },
+  { label: 'Calendar', path: '/calendar' },
+  { label: 'Fabricators', path: '/fabricators' },
   { label: 'Reports', path: '/reports' },
   { label: 'Pricing', path: '/pricing' },
 ]

@@ -1,16 +1,29 @@
+import { useState } from 'react'
 import { usePricing } from '../hooks/usePricing'
 
-// onChange updates the form as the user types; onSave stores the value (on pick, or when the text box loses focus)
+// onChange updates the form as the user types; onSave stores the value (on pick, or when the text box loses focus).
+// Starts on a "Select material" placeholder. Nothing is picked for the user.
 export default function SelectedMaterialField({ value, onChange, onSave }) {
   const { pricing } = usePricing()
   const materialNames = pricing ? pricing.slabs.map((s) => s.name) : []
+  // "Other" mode is kept separately, because a blank value is also the placeholder
+  const [otherMode, setOtherMode] = useState(() => value !== '' && !materialNames.includes(value))
   const isKnown = materialNames.includes(value)
-  const isOther = value === '' || !isKnown
+
+  // A known slab always wins, so a value set from outside (e.g. the job calculator) shows straight away
+  const selectValue = isKnown ? value : (otherMode ? 'Other' : '')
 
   const handleSelectChange = (e) => {
-    const next = e.target.value === 'Other' ? '' : e.target.value
-    onChange({ target: { name: 'selectedMaterial', value: next } })
-    if (next) onSave(next)
+    const choice = e.target.value
+    if (choice === 'Other') {
+      setOtherMode(true)
+      onChange({ target: { name: 'selectedMaterial', value: '' } })
+      return
+    }
+    setOtherMode(false)
+    onChange({ target: { name: 'selectedMaterial', value: choice } })
+    // Picking the placeholder clears the saved material too
+    onSave(choice)
   }
 
   const handleTextChange = (e) => {
@@ -19,13 +32,14 @@ export default function SelectedMaterialField({ value, onChange, onSave }) {
 
   return (
     <>
-      <select value={isOther ? 'Other' : value} onChange={handleSelectChange}>
+      <select value={selectValue} onChange={handleSelectChange}>
+        <option value="">Select material</option>
         <option value="Other">Other</option>
         {materialNames.map((name) => (
           <option key={name} value={name}>{name}</option>
         ))}
       </select>
-      {isOther && (
+      {otherMode && !isKnown && (
         <input
           type="text"
           className="material-other-input"

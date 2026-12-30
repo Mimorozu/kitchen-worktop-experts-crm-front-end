@@ -6,7 +6,10 @@ import NewLead from './pages/NewLead'
 import LeadDetail from './pages/LeadDetail'
 import Reports from './pages/Reports'
 import Jobs from './pages/Jobs'
+import JobDetail from './pages/JobDetail'
 import PricingSettings from './pages/PricingSettings'
+import Fabricators from './pages/Fabricators'
+import Calendar from './pages/Calendar'
 import VerifyEmail from './pages/VerifyEmail'
 import ForgotPassword from './pages/ForgotPassword'
 import ResetPassword from './pages/ResetPassword'
@@ -50,6 +53,21 @@ export default function App() {
         <Route path="/jobs" element={
           <ProtectedRoute>
             <Jobs />
+          </ProtectedRoute>
+        } />
+        <Route path="/jobs/:id" element={
+          <ProtectedRoute>
+            <JobDetail />
+          </ProtectedRoute>
+        } />
+        <Route path="/fabricators" element={
+          <ProtectedRoute>
+            <Fabricators />
+          </ProtectedRoute>
+        } />
+        <Route path="/calendar" element={
+          <ProtectedRoute>
+            <Calendar />
           </ProtectedRoute>
         } />
         <Route path="/pricing" element={

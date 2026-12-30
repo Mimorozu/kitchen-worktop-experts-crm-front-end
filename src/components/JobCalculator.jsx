@@ -145,7 +145,12 @@ function JobCalculatorForm({ lead, pricing, onUseQuote, quoteLocked }) {
         <button
           type="button"
           className="export-quote-btn"
-          onClick={() => onUseQuote(Math.round(total * 100) / 100)}
+          onClick={() => onUseQuote(Math.round(total * 100) / 100, {
+            selectedMaterial: slabName,
+            materialFinish: activeFinish,
+            materialThickness: thickness === '20mm' ? '20 mm' : '30 mm',
+            quantity: String(quantity)
+          })}
           disabled={quoteLocked}
           title={quoteLocked ? 'The quote is locked once the job is booked' : undefined}
         >
