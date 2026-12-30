@@ -13,6 +13,14 @@ const isDue = (lead) =>
   lead.followUpDate && lead.followUpDate <= todayISO() && lead.status !== 'Fitted' &&
   lead.status !== 'Invoiced' && lead.status !== 'Lost'
 
+// First uploaded image on the lead, used as its avatar. PDFs are skipped.
+const avatarPhoto = (lead) =>
+  (lead.photos || []).find((p) => /\.(jpe?g|png|webp)$/i.test(p.filename || ''))
+
+// Up to two initials from the name, shown when the lead has no image
+const initials = (name = '') =>
+  name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() || '').join('') || '?'
+
 export default function Dashboard() {
   const [leads, setLeads] = useState([])
   const [loading, setLoading] = useState(true)
@@ -143,12 +151,9 @@ export default function Dashboard() {
             <table className="leads-table">
               <thead>
                 <tr>
+                  <th className="lead-avatar-col" aria-label="Photo"></th>
                   <th className="sortable" onClick={() => handleSort('name')}>Name{sortIndicator('name')}</th>
-                  <th>Email</th>
-                  <th>Phone</th>
-                  <th className="sortable" onClick={() => handleSort('postcode')}>Postcode{sortIndicator('postcode')}</th>
-                  <th className="sortable" onClick={() => handleSort('material')}>Material{sortIndicator('material')}</th>
-                  <th>Size</th>
+                  <th>Job</th>
                   <th className="sortable" onClick={() => handleSort('status')}>Status{sortIndicator('status')}</th>
                   <th className="sortable" onClick={() => handleSort('createdAt')}>Date{sortIndicator('createdAt')}</th>
                 </tr>
@@ -160,26 +165,36 @@ export default function Dashboard() {
                     onClick={() => navigate(`/leads/${lead.id}`)}
                     className="lead-row"
                   >
-                    <td>
+                    <td className="lead-avatar-col">
+                      {avatarPhoto(lead) ? (
+                        <img className="lead-avatar" src={avatarPhoto(lead).url} alt="" />
+                      ) : (
+                        <span className="lead-avatar lead-avatar-fallback" aria-hidden="true">{initials(lead.name)}</span>
+                      )}
+                    </td>
+                    <td className="lead-name-col">
                       {lead.name}
                       {isDue(lead) && <span className="due-dot" title="Follow-up due" />}
+                      {lead.email && <span className="lead-sub">{lead.email}</span>}
+                      {lead.phone && <span className="lead-sub">{lead.phone}</span>}
                     </td>
-                    <td>{lead.email}</td>
-                    <td>{lead.phone}</td>
-                    <td>{lead.postcode}</td>
-                    <td>{lead.material}</td>
-                    <td>{lead.size}</td>
+                    <td className="lead-job-col">
+                      {lead.postcode}
+                      {(lead.material || lead.size) && (
+                        <span className="lead-sub">{[lead.material, lead.size].filter(Boolean).join(' · ')}</span>
+                      )}
+                    </td>
                     <td>
                       <span className={`status-badge status-${lead.status.toLowerCase().replace(/\s+/g, "-")}`}>
                         {lead.status}
                       </span>
                     </td>
-                    <td>{new Date(lead.createdAt).toLocaleDateString('en-GB')}</td>
+                    <td className="lead-date-col">{new Date(lead.createdAt).toLocaleDateString('en-GB')}</td>
                   </tr>
                 ))}
                 {visibleLeads.length === 0 && (
                   <tr>
-                    <td colSpan={8} className="empty-cell">No leads match your filters.</td>
+                    <td colSpan={6} className="empty-cell">No leads match your filters.</td>
                   </tr>
                 )}
               </tbody>
