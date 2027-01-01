@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { getAllLeads } from '../api/leads'
 import { getAllJobs } from '../api/jobs'
-import { todayISO } from '../utils/leads'
+import { todayISO, dayOf } from '../utils/leads'
 
 const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 const pad = (n) => String(n).padStart(2, '0')
@@ -41,7 +41,7 @@ export default function MiniCalendar({ highlightDate }) {
       const entry = (map[date] ||= { visits: [], installs: [] })
       entry[kind].push(name)
     }
-    leads.forEach((l) => add(l.firstVisitDate, 'visits', l.name))
+    leads.forEach((l) => add(dayOf(l.firstVisitDate), 'visits', l.name))
     jobs.forEach((j) => add(j.cabinetInstallDate, 'installs', j.name))
     return map
   }, [leads, jobs])
