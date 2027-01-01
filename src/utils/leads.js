@@ -41,6 +41,21 @@ export const ageLabel = (isoTimestamp) => {
   return `${days} ${days === 1 ? 'day' : 'days'}`
 }
 
+// A cabinet install is confirmed for the date it is on. Moving the date un-confirms it.
+export const isCabinetInstallConfirmed = (job) =>
+  Boolean(job.cabinetInstallDate) && job.cabinetInstallConfirmedFor === job.cabinetInstallDate
+
+// A job needs its install confirmed: the install day is today or has passed, and it is not done yet
+export const isInstallDue = (job) =>
+  Boolean(job.installDate) && job.installDate <= todayISO() && !job.installDone
+
+// A completed cabinet install with no template day yet: the template day comes from the fabricator
+export const isTemplateDayMissing = (job) => isCabinetInstallConfirmed(job) && !job.templateDate
+
+// A job needs its template confirmed: the template day is today or has passed, and it is not done yet
+export const isTemplateDue = (job) =>
+  Boolean(job.templateDate) && job.templateDate <= todayISO() && !job.templateDone
+
 // A job's cabinet install falls today and nobody has confirmed that date yet
 export const isCabinetInstallToday = (job) =>
   Boolean(job.cabinetInstallDate) &&
