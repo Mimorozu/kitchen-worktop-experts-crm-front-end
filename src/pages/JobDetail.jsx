@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { getJob, updateJob, createPurchaseOrder } from '../api/jobs'
 import { marginLabel } from '../utils/margin'
+import JobTodos from '../components/JobTodos'
 import { getFabricators } from '../api/fabricators'
 import { logout, errorMessage } from '../api/auth'
 import Navbar from '../components/Navbar'
@@ -35,6 +36,11 @@ export default function JobDetail() {
   useEffect(() => {
     getFabricators().then(setFabricators).catch(() => setFabricators([]))
   }, [])
+
+  // Reloads the job after a to-do pill saves, so the dates and pills show the new values
+  const reloadJob = async () => {
+    setJob(await getJob(id))
+  }
 
   useEffect(() => {
     const fetchJob = async () => {
@@ -166,31 +172,43 @@ export default function JobDetail() {
                 </div>
                 <div className="form-group">
                   <label htmlFor="cabinet-install-date">Cabinet install date</label>
-                  <input
-                    id="cabinet-install-date"
-                    type="date"
-                    value={job.cabinetInstallDate || ''}
-                    onChange={(e) => save({ cabinetInstallDate: e.target.value })}
-                  />
+                  <div className="job-date-row">
+                    <input
+                      id="cabinet-install-date"
+                      type="date"
+                      value={job.cabinetInstallDate || ''}
+                      onChange={(e) => save({ cabinetInstallDate: e.target.value })}
+                    />
+                    <JobTodos job={job} only={['cabinet']} showDone onSaved={reloadJob} onError={setError} />
+                  </div>
                 </div>
                 <div className="form-group">
                   <label htmlFor="job-template-date">Template date</label>
-                  <input
-                    id="job-template-date"
-                    type="date"
-                    value={job.templateDate || ''}
-                    onChange={(e) => save({ templateDate: e.target.value })}
-                  />
+                  <div className="job-date-row">
+                    <input
+                      id="job-template-date"
+                      type="date"
+                      value={job.templateDate || ''}
+                      onChange={(e) => save({ templateDate: e.target.value })}
+                    />
+                    <JobTodos job={job} only={['template', 'templateDay']} showDone onSaved={reloadJob} onError={setError} />
+                  </div>
                 </div>
                 <div className="form-group">
                   <label htmlFor="job-install-date">Install date</label>
-                  <input
-                    id="job-install-date"
-                    type="date"
-                    value={job.installDate || ''}
-                    onChange={(e) => save({ installDate: e.target.value })}
-                  />
+                  <div className="job-date-row">
+                    <input
+                      id="job-install-date"
+                      type="date"
+                      value={job.installDate || ''}
+                      onChange={(e) => save({ installDate: e.target.value })}
+                    />
+                    <JobTodos job={job} only={['install']} showDone onSaved={reloadJob} onError={setError} />
+                  </div>
                 </div>
+              </div>
+              <div className="job-todo-pills">
+                <JobTodos job={job} only={['invoice']} onSaved={reloadJob} onError={setError} />
               </div>
               <div className="form-group">
                 <label htmlFor="job-fabricator">Fabricator</label>
