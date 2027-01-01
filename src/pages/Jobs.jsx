@@ -9,6 +9,12 @@ import CabinetInstallDialog from '../components/CabinetInstallDialog'
 import { JOB_STATUSES } from '../constants'
 import { isCabinetInstallToday, countdownLabel } from '../utils/leads'
 
+// Day, month, year from a YYYY-MM-DD date, e.g. 30/12/2026, for hover text
+const dayMonthYear = (isoDate) => {
+  const [y, m, d] = String(isoDate || '').split('-')
+  return y && m && d ? `${d}/${m}/${y}` : ''
+}
+
 export default function Jobs() {
   const [jobs, setJobs] = useState([])
   const [loading, setLoading] = useState(true)
@@ -149,6 +155,8 @@ export default function Jobs() {
                   <th className="sortable" onClick={() => handleSort('name')}>Name{sortIndicator('name')}</th>
                   <th>Job</th>
                   <th className="sortable" onClick={() => handleSort('cabinetInstallDate')}>Cabinet install{sortIndicator('cabinetInstallDate')}</th>
+                  <th className="sortable" onClick={() => handleSort('templateDate')}>Template{sortIndicator('templateDate')}</th>
+                  <th className="sortable" onClick={() => handleSort('installDate')}>Install{sortIndicator('installDate')}</th>
                   <th>Actions</th>
                 </tr>
               </thead>
@@ -162,7 +170,9 @@ export default function Jobs() {
                     hideStatus
                     jobLine={lead.phone}
                   >
-                    <td className="lead-date-col">{countdownLabel(lead.cabinetInstallDate)}</td>
+                    <td className="lead-date-col" title={dayMonthYear(lead.cabinetInstallDate)}>{countdownLabel(lead.cabinetInstallDate)}</td>
+                    <td className="lead-date-col" title={dayMonthYear(lead.templateDate)}>{countdownLabel(lead.templateDate)}</td>
+                    <td className="lead-date-col" title={dayMonthYear(lead.installDate)}>{countdownLabel(lead.installDate)}</td>
                     <td className="job-actions-cell" onClick={(e) => e.stopPropagation()}>
                       {isCabinetInstallToday(lead) && (
                         <button type="button" className="job-alert" onClick={() => { setAlertError(''); setAlertJob(lead) }}>
@@ -174,7 +184,7 @@ export default function Jobs() {
                 ))}
                 {visibleJobs.length === 0 && (
                   <tr>
-                    <td colSpan={5} className="empty-cell">No jobs match your filters.</td>
+                    <td colSpan={7} className="empty-cell">No jobs match your filters.</td>
                   </tr>
                 )}
               </tbody>

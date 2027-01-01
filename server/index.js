@@ -135,9 +135,14 @@ app.post('/api/leads', (req, res) => {
 app.put('/api/leads/:id', (req, res) => {
   const existing = store.getById(req.params.id)
   if (!existing) return res.status(404).json({ message: 'Lead not found' })
-  const statusError = workflow.checkLeadStatus(existing, req.body.status)
+  // A first visit date on a new lead moves it to First Visit Booked
+  let body = req.body
+  if (body.firstVisitDate && body.status === undefined && existing.status === 'New') {
+    body = { ...body, status: 'First Visit Booked' }
+  }
+  const statusError = workflow.checkLeadStatus(existing, body.status)
   if (statusError) return res.status(400).json({ message: statusError })
-  const lead = store.update(req.params.id, req.body)
+  const lead = store.update(req.params.id, body)
   if (!lead) return res.status(404).json({ message: 'Lead not found' })
   res.json(lead)
 })

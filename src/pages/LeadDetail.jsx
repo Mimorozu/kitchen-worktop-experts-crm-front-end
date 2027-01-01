@@ -149,6 +149,8 @@ export default function LeadDetail() {
       const updated = await updateLead(id, { [name]: value })
       // Only the stored lead is updated here, so keys typed while this request ran are not overwritten
       setLead((l) => ({ ...l, ...updated }))
+      // The server can change the status itself (first visit date), so show what it stored
+      if (updated.status) setForm((f) => ({ ...f, status: updated.status }))
     } catch (err) {
       // Put the field back only if the user has not typed something new since
       setForm((f) => (f[name] === value ? { ...f, [name]: saved } : f))
