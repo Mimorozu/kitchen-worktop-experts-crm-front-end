@@ -144,6 +144,9 @@ app.put('/api/leads/:id', (req, res) => {
   }
   const statusError = workflow.checkLeadStatus(existing, body.status)
   if (statusError) return res.status(400).json({ message: statusError })
+  // Margin is fixed with the quote once the lead is converted
+  const marginChanged = ['costPrice', 'marginRate', 'marginAmount'].some((f) => body[f] !== undefined && body[f] !== existing[f])
+  if (existing.status === 'Converted' && marginChanged) return res.status(400).json({ message: 'The margin is locked once the lead is converted to a job' })
   const lead = store.update(req.params.id, body)
   if (!lead) return res.status(404).json({ message: 'Lead not found' })
   res.json(lead)

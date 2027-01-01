@@ -150,6 +150,11 @@ function JobCalculatorForm({ lead, pricing, onUseQuote, quoteLocked }) {
             materialFinish: activeFinish,
             materialThickness: thickness === '20mm' ? '20 mm' : '30 mm',
             quantity: String(quantity)
+          }, {
+            // Margin breakdown, ex-VAT, saved with the quote
+            costPrice: Math.round((slabCost + cuttingCost) * 100) / 100,
+            marginRate: pricing.marginRate ?? 0,
+            marginAmount: Math.round(margin * 100) / 100
           })}
           disabled={quoteLocked}
           title={quoteLocked ? 'The quote is locked once the job is booked' : undefined}

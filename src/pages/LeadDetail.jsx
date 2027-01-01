@@ -483,12 +483,12 @@ export default function LeadDetail() {
         <JobCalculator
           lead={lead}
           quoteLocked={Boolean(lead.quoteLockedAt)}
-          onUseQuote={async (value, material) => {
+          onUseQuote={async (value, material, breakdown = {}) => {
             // Writes the quote and the calculator's material choices into the Material section
             setForm((f) => ({ ...f, quoteValue: value, ...material }))
             setError('')
             try {
-              const updated = await updateLead(id, { quoteValue: value, ...material })
+              const updated = await updateLead(id, { quoteValue: value, ...material, ...breakdown })
               setLead((l) => ({ ...l, ...updated }))
             } catch (err) {
               setError(errorMessage(err, 'Failed to save the quote value'))

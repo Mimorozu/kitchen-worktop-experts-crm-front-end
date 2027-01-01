@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getAllJobs } from '../api/jobs'
 import { logout } from '../api/auth'
+import { marginShort } from '../utils/margin'
 import Navbar from '../components/Navbar'
 import Sidebar from '../components/Sidebar'
 
@@ -107,6 +108,7 @@ export default function History() {
                   <span className="payments-ref">Ref {j.reference}</span>
                 </span>
                 <span className="payments-method">{j.postcode}</span>
+                <span className="payments-method">{marginShort(j)}</span>
                 <span className="payments-amount">{money(j.quoteValue)}</span>
               </li>
             ))}
