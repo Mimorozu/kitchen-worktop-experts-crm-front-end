@@ -3031,3 +3031,21 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   .pricing-panel .price-input { width: 76px; min-width: 0; padding: 0.4rem 0.45rem; font-size: 0.9rem; }
   .pricing-panel .leads-table td:first-child { white-space: nowrap; font-size: 0.85rem; }
 }
+
+/* Mini calendar on the lead page: small month view under the calculator */
+.mini-cal { padding: 0.75rem 0.85rem; margin-bottom: 1rem; border: 1px solid var(--glass-border); border-radius: 14px; background: var(--glass-bg); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); }
+.mini-cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
+.mini-cal-month { font-size: 0.9rem; font-weight: 700; }
+.mini-cal-nav { width: 28px; height: 28px; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--surface-alt); color: var(--text); cursor: pointer; }
+.mini-cal-status { font-size: 0.8rem; color: var(--text-muted); }
+.mini-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.mini-cal-weekday { text-align: center; font-size: 0.7rem; color: var(--text-muted); padding-bottom: 2px; }
+.mini-cal-cell { min-height: 32px; padding: 3px 2px; border-radius: 6px; text-align: center; font-size: 0.75rem; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; }
+.mini-cal-blank { min-height: 0; }
+.mini-cal-today { border: 1px solid var(--accent); }
+.mini-cal-selected { background: rgba(233, 69, 96, 0.18); font-weight: 700; }
+.mini-cal-dots { display: flex; gap: 3px; }
+.mini-cal-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; }
+.mini-cal-dot-visit { background: #60a5fa; }
+.mini-cal-dot-install { background: #f28c28; }
+.mini-cal-legend { display: flex; gap: 0.9rem; margin-top: 0.5rem; font-size: 0.72rem; color: var(--text-muted); }

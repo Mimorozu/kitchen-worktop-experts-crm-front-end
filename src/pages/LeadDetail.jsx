@@ -6,6 +6,7 @@ import ConvertToJobDialog from '../components/ConvertToJobDialog'
 import Navbar from '../components/Navbar'
 import Sidebar from '../components/Sidebar'
 import JobCalculator from '../components/JobCalculator'
+import MiniCalendar from '../components/MiniCalendar'
 import SelectedMaterialField from '../components/SelectedMaterialField'
 import { MATERIAL_THICKNESS_OPTIONS, MATERIAL_FINISH_OPTIONS } from '../constants'
 import { logout, errorMessage } from '../api/auth'
@@ -508,6 +509,8 @@ export default function LeadDetail() {
             }
           }}
         />
+
+        <MiniCalendar highlightDate={form.firstVisitDate} />
 
         <div className="activity-panel">
           <h2>Photos &amp; Files</h2>
