@@ -13,6 +13,29 @@ import {
 
 // Year shown on the turnover chart
 const TURNOVER_YEAR = 2027
+// Turnover goal for the year, shown as a ring on the Reports page
+const TURNOVER_GOAL = 1000000
+// Profit (margin) goal for the year, shown as a ring on the Reports page
+const PROFIT_GOAL = 74000
+
+// Monday at midnight of the week containing d (local time)
+const weekStart = (d) => {
+  const start = new Date(d)
+  start.setHours(0, 0, 0, 0)
+  start.setDate(start.getDate() - ((start.getDay() + 6) % 7))
+  return start
+}
+
+// Pie colours for lead sources; unknown sources fall back to grey
+const SOURCE_COLOURS = {
+  Website: '#ff6b81',
+  Referral: '#5eead4',
+  Phone: '#f5c451',
+  'Google Ads': '#7c9cff',
+  'Trade Show': '#c084fc',
+  Other: '#9ca3af',
+  Unknown: '#4b5563'
+}
 
 const currency = (n) => `£${n.toLocaleString('en-GB', { maximumFractionDigits: 0 })}`
 const sum = (items, field) => items.reduce((total, item) => total + (parseFloat(item[field]) || 0), 0)
@@ -99,17 +122,74 @@ export default function Reports() {
       const key = `${TURNOVER_YEAR}-${String(month + 1).padStart(2, '0')}`
       const value = sum(invoiced.filter((j) => (j.invoicedAt || '').startsWith(key)), 'quoteValue')
       const label = new Date(Date.UTC(TURNOVER_YEAR, month, 1)).toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' })
-      months.push({ key, label, value })
+      // Margin on the same jobs, where a breakdown was saved with the quote
+      const margin = sum(invoiced.filter((j) => (j.invoicedAt || '').startsWith(key) && j.marginAmount != null), 'marginAmount')
+      months.push({ key, label, value, margin })
     }
     const maxMonth = Math.max(...months.map((m) => m.value), 1)
+    const yearTurnover = months.reduce((total, m) => total + m.value, 0)
+    const goalPct = Math.min((yearTurnover / TURNOVER_GOAL) * 100, 100)
 
     // Margin on jobs invoiced this year that have a breakdown
     const yearMargin = marginTotals(invoiced.filter((j) => (j.invoicedAt || '').startsWith(String(TURNOVER_YEAR))))
+    const profitPct = Math.min((yearMargin.margin / PROFIT_GOAL) * 100, 100)
+
+    // New leads per week for the last 8 weeks, counting this week as the last one
+    const thisWeekStart = weekStart(new Date())
+    const leadWeeks = []
+    for (let i = 7; i >= 0; i--) {
+      const start = new Date(thisWeekStart)
+      start.setDate(start.getDate() - i * 7)
+      const end = new Date(start)
+      end.setDate(end.getDate() + 7)
+      const count = leads.filter((l) => {
+        const created = new Date(l.createdAt)
+        return created >= start && created < end
+      }).length
+      leadWeeks.push({ key: start.toISOString(), count })
+    }
+    const leadWeekMax = Math.max(...leadWeeks.map((w) => w.count), 1)
+    const leadWeekAvg = leadWeeks.reduce((t, w) => t + w.count, 0) / leadWeeks.length
+
+    // Converted leads against all leads: count, percentage and ratio
+    const convertedLeads = leads.filter((l) => l.status === 'Converted').length
+    const conversionPct = leads.length ? (convertedLeads / leads.length) * 100 : 0
+    const leadsPerConversion = convertedLeads ? leads.length / convertedLeads : 0
+
+    // All leads counted by where they came from
+    const sourceCounts = {}
+    for (const l of leads) {
+      const source = l.source || 'Unknown'
+      sourceCounts[source] = (sourceCounts[source] || 0) + 1
+    }
+    const invoiceSources = Object.entries(sourceCounts)
+      .map(([label, count]) => ({ label, count, pct: (count / leads.length) * 100, colour: SOURCE_COLOURS[label] || SOURCE_COLOURS.Other }))
+      .sort((a, b) => b.count - a.count)
+    // Each slice starts where the slices before it end
+    const slices = invoiceSources.map((src, i) => {
+      const from = invoiceSources.slice(0, i).reduce((t, x) => t + x.pct, 0)
+      return `${src.colour} ${from}% ${from + src.pct}%`
+    })
+    const sourceGradient = slices.length ? `conic-gradient(${slices.join(', ')})` : 'rgba(255, 255, 255, 0.1)'
 
     return {
+      invoiceSources,
+      sourceGradient,
+      convertedLeads,
+      conversionPct,
+      leadsPerConversion,
+      totalLeads: leads.length,
+      leadWeeks,
+      leadWeekMax,
+      leadWeekAvg,
+      leadsThisWeek: leadWeeks[leadWeeks.length - 1].count,
       yearMargin,
       months,
       maxMonth,
+      yearTurnover,
+      goalPct,
+      profitPct,
+      profit: yearMargin.margin,
       openCount: open.length,
       openValue: sum(open, 'quoteValue'),
       winRate: closedCount ? (wonCount / closedCount) * 100 : 0,
@@ -142,44 +222,73 @@ export default function Reports() {
           </div>
 
           <div className="stat-cards">
-            <div className="stat-card">
-              <div className="stat-card-label">Open leads</div>
-              <div className="stat-card-value">{stats.openCount}</div>
-              <div className="stat-card-sub">{currency(stats.openValue)} quoted</div>
+            <div className="stat-card goal-card">
+              <div className="stat-card-label goal-label">Turnover vs goal {TURNOVER_YEAR}</div>
+              <div className="goal-ring-wrap">
+                <div className="goal-ring" style={{ background: `conic-gradient(#c2293f ${stats.goalPct}%, rgba(255, 255, 255, 0.1) 0)` }} />
+                <div className="goal-center">
+                  <span className="goal-pct">{stats.goalPct.toFixed(0)}%</span>
+                  <span className="goal-sub">{currency(stats.yearTurnover)} of {currency(TURNOVER_GOAL)}</span>
+                </div>
+              </div>
+            </div>
+            <div className="stat-card goal-card">
+              <div className="stat-card-label goal-label">Profit vs goal {TURNOVER_YEAR}</div>
+              <div className="goal-ring-wrap">
+                <div className="goal-ring" style={{ background: `conic-gradient(#0f9f8a ${stats.profitPct}%, rgba(255, 255, 255, 0.1) 0)` }} />
+                <div className="goal-center">
+                  <span className="goal-pct">{stats.profitPct.toFixed(0)}%</span>
+                  <span className="goal-sub">{currency(stats.profit)} of {currency(PROFIT_GOAL)}</span>
+                </div>
+              </div>
             </div>
             <div className="stat-card">
-              <div className="stat-card-label">Win rate</div>
-              <div className="stat-card-value">{stats.winRate.toFixed(0)}%</div>
+              <div className="stat-card-label">New leads this week</div>
+              <div className="stat-card-value">{stats.leadsThisWeek}</div>
+              <div className="stat-card-sub">avg {stats.leadWeekAvg.toFixed(1)} a week, last 8 weeks</div>
+              <div className="lead-week-bars" title="New leads per week, last 8 weeks">
+                {stats.leadWeeks.map((w, i) => (
+                  <div
+                    key={w.key}
+                    className={`lead-week-bar${i === stats.leadWeeks.length - 1 ? ' lead-week-bar-current' : ''}`}
+                    title={`${w.count} ${w.count === 1 ? 'lead' : 'leads'}`}
+                    style={{ height: `${(w.count / stats.leadWeekMax) * 100}%` }}
+                  />
+                ))}
+              </div>
             </div>
-            <div className="stat-card">
-              <div className="stat-card-label">To invoice</div>
-              <div className="stat-card-value">{currency(stats.toInvoiceValue)}</div>
-              <div className="stat-card-sub">{stats.toInvoiceCount} {stats.toInvoiceCount === 1 ? 'job' : 'jobs'}</div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-card-label">Invoiced</div>
-              <div className="stat-card-value">{currency(stats.invoicedValue)}</div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-card-label">Margin {TURNOVER_YEAR}</div>
-              <div className="stat-card-value">{currency(stats.yearMargin.margin)}</div>
-              <div className="stat-card-sub">{stats.yearMargin.count ? `${stats.yearMargin.pct.toFixed(1)}% of ex-VAT sales` : 'No margin recorded yet'}</div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-card-label">Received this month</div>
-              <div className="stat-card-value">{currency(stats.receivedThisMonth)}</div>
+            <div className="stat-card goal-card">
+              <div className="stat-card-label goal-label">Leads converted</div>
+              <div className="goal-ring-wrap">
+                <div className="goal-ring" style={{ background: `conic-gradient(#5eead4 ${stats.conversionPct}%, rgba(255, 255, 255, 0.1) 0)` }} />
+                <div className="goal-center">
+                  <span className="goal-pct">{stats.convertedLeads}</span>
+                  <span className="goal-sub">
+                    {stats.convertedLeads
+                      ? `${stats.conversionPct.toFixed(0)}% · 1 : ${stats.leadsPerConversion.toFixed(1)}`
+                      : 'None converted yet'}
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
 
           <div className="report-panels">
             <div className="report-panel report-panel-wide">
               <h2>Turnover by month, {TURNOVER_YEAR}</h2>
+              <div className="turnover-legend"><span className="turnover-swatch" /> Turnover <span className="turnover-swatch turnover-swatch-margin" /> Margin</div>
               <div className="turnover-chart">
                 {stats.months.map((m) => (
                   <div className="turnover-col" key={m.key}>
-                    <span className="turnover-value">{m.value ? currency(m.value) : ''}</span>
+                    <span className="turnover-value">
+                      <span className="turnover-amount">{m.value ? currency(m.value) : ''}</span>
+                      <span className="turnover-amount turnover-amount-margin">{m.margin ? currency(m.margin) : ''}</span>
+                    </span>
                     <div className="turnover-bar-area">
-                      <div className="turnover-bar" style={{ height: `${(m.value / stats.maxMonth) * 100}%` }} />
+                      <div className="turnover-pair">
+                        <div className="turnover-bar" title={`Turnover ${currency(m.value)}`} style={{ height: `${(m.value / stats.maxMonth) * 100}%` }} />
+                        <div className="turnover-bar turnover-bar-margin" title={`Margin ${currency(m.margin)}`} style={{ height: `${(m.margin / stats.maxMonth) * 100}%` }} />
+                      </div>
                     </div>
                     <span className="turnover-label">{m.label}</span>
                   </div>
@@ -188,20 +297,20 @@ export default function Reports() {
             </div>
 
             <div className="report-panel">
-              <h2>Jobs to invoice</h2>
-              <div className="bar-list">
-                {stats.byStage.map((row) => (
-                  <div className="bar-row" key={row.label}>
-                    <span className="bar-row-label">{row.label}</span>
-                    <div className="bar-track">
-                      <div className={`bar-fill status-${row.label.toLowerCase()}-fill`} style={{ width: `${row.pct}%` }} />
-                    </div>
-                    <span className="bar-row-count">{row.count}</span>
-                  </div>
-                ))}
+              <h2>Leads by source</h2>
+              <div className="source-pie-wrap">
+                <div className="source-pie" style={{ background: stats.sourceGradient }} title="Leads by source" />
+                <ul className="source-legend">
+                  {stats.invoiceSources.map((src) => (
+                    <li key={src.label}>
+                      <span className="source-swatch" style={{ background: src.colour }} />
+                      {src.label} <strong>{src.count}</strong> ({src.pct.toFixed(0)}%)
+                    </li>
+                  ))}
+                  {stats.invoiceSources.length === 0 && <li className="activity-empty">No leads yet</li>}
+                </ul>
               </div>
             </div>
-
             <div className="report-panel">
               <h2>Open to-dos</h2>
               <ul className="report-list">
