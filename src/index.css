@@ -3067,6 +3067,6 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .mini-cal-selected { background: rgba(233, 69, 96, 0.18); font-weight: 700; }
 .mini-cal-dots { display: flex; gap: 3px; }
 .mini-cal-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; }
-.mini-cal-dot-visit { background: #60a5fa; }
+.mini-cal-dot-visit { background: #22c55e; }
 .mini-cal-dot-install { background: #f28c28; }
 .mini-cal-legend { display: flex; gap: 0.9rem; margin-top: 0.5rem; font-size: 0.72rem; color: var(--text-muted); }
