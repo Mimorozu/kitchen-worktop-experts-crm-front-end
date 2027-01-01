@@ -2616,7 +2616,10 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .payments-row:hover { background: rgba(255, 255, 255, 0.1); }
 .payments-ref { display: block; font-size: 0.78rem; opacity: 0.7; }
 .payments-amount { text-align: right; font-weight: 600; }
-.history-row { display: grid; grid-template-columns: 130px 110px minmax(0, 2fr) minmax(0, 1fr) 110px 110px; gap: 12px; align-items: center; padding: 12px 16px; border-radius: 12px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14); cursor: pointer; }
+.history-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: start; padding: 12px 16px; border-radius: 12px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14); cursor: pointer; }
+.history-main { display: flex; flex-direction: column; min-width: 0; }
+.history-side { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
+.history-date { grid-column: 1; grid-row: 2; font-size: 0.85rem; opacity: 0.8; }
 .history-row:hover { background: rgba(255, 255, 255, 0.1); }
 .payments-invoice, .payments-method, .payments-date { font-size: 0.9rem; }
 @media (max-width: 640px) {
@@ -2626,9 +2629,13 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   .payments-search-clear { min-width: 36px; min-height: 36px; }
   .payments-row { grid-template-columns: 1fr auto; gap: 4px 12px; }
   .payments-name { grid-column: 1 / -1; }
-  .payments-amount { text-align: right; }
-  .history-row { grid-template-columns: 1fr auto; gap: 4px 12px; }
-  .history-row .payments-name { grid-column: 1 / -1; }
+  .payments-amount { text-align: right; font-size: 1.05rem; }
+  .payments-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .payments-row .payments-date { grid-column: 1; grid-row: 1; }
+  .payments-row .payments-amount { grid-column: 2; grid-row: 1; }
+  .payments-row .payments-name { grid-column: 1 / -1; grid-row: 2; }
+  .payments-row .payments-method { grid-column: 1; grid-row: 3; }
+  .payments-row .payments-invoice { grid-column: 2; grid-row: 3; text-align: right; }
   .payments-date, .payments-method, .payments-invoice { font-size: 0.8rem; opacity: 0.8; }
 }
 
@@ -2873,3 +2880,154 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 
 /* Job card: a finished to-do stays visible, green and struck through */
 .job-alert-done { display: inline-block; border: 1.5px solid #22c55e; color: #4ade80; background: rgba(34, 197, 94, 0.12); cursor: default; }
+
+/* Jobs list on phones: name, reference, the three countdowns and actions. Phone and postcode are left out */
+@media (max-width: 600px) {
+  .table-scroll .jobs-table td.lead-job-col,
+  .table-scroll .jobs-table .lead-name-postcode { display: none; }
+  .table-scroll .jobs-table td.lead-date-col {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--text);
+  }
+  .table-scroll .jobs-table td.lead-date-col::before {
+    content: attr(data-label) ": ";
+    color: var(--text-muted);
+  }
+  /* Actions sit on their own full-width line and wrap instead of squeezing the row */
+  .table-scroll .jobs-table td.job-actions-cell {
+    grid-column: 1 / -1;
+    width: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    white-space: normal;
+    padding-top: 0.5rem;
+  }
+  .table-scroll .jobs-table .job-alert {
+    white-space: normal;
+    font-size: 0.8rem;
+    padding: 0.3rem 0.7rem;
+    line-height: 1.25;
+  }
+  .table-scroll .jobs-table .job-alert-done {
+    font-size: 0.8rem;
+  }
+}
+
+/* Pop-ups on phones: slide up as a bottom sheet, scroll if tall, full-width touch buttons */
+@media (max-width: 600px) {
+  .dialog-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .dialog-box {
+    max-width: none;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 1.25rem 1.15rem calc(1.25rem + env(safe-area-inset-bottom));
+    border-radius: 16px 16px 0 0;
+  }
+
+  .dialog-box h2 {
+    font-size: 1.15rem;
+  }
+
+  .dialog-option {
+    margin-bottom: 0.85rem;
+    padding-bottom: 0.85rem;
+  }
+
+  .dialog-option .job-alert-btn,
+  .dialog-change-btn,
+  .dialog-close-btn {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .dialog-change-row {
+    align-items: stretch;
+  }
+
+  .dialog-actions {
+    margin-top: 0.5rem;
+  }
+
+  .dialog-actions .dialog-close-btn {
+    width: 100%;
+  }
+}
+
+/* History: margin per job. Shows "Margin not recorded" in muted text when the job has no breakdown */
+.history-margin { font-size: 0.9rem; color: #7ee0a8; white-space: nowrap; }
+.history-margin-empty { color: var(--text-muted); font-style: italic; }
+
+/* Fabricators on desktop: one row for the add form, a compact Edit button */
+.fabricator-add input { min-width: 0; flex: 1 1 0; }
+.fabricator-add button { flex: 0 0 auto; width: auto; margin-top: 0; padding: 0.55rem 1.25rem; border-radius: 6px; }
+.fabricators-table td.fabricator-actions { width: 1%; white-space: nowrap; text-align: right; }
+.fabricators-table td.fabricator-actions button {
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface-alt);
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+}
+.fabricators-table td.fabricator-actions button:hover { background: rgba(255, 255, 255, 0.12); }
+
+/* Fabricators on phones: one card per fabricator, the add form full width */
+@media (max-width: 600px) {
+  .fabricator-add { flex-direction: column; align-items: stretch; gap: 0.5rem; }
+  .fabricator-add input,
+  .fabricator-add button { flex: 0 0 auto; width: 100%; min-height: 44px; }
+
+  .fabricators-table,
+  .fabricators-table tbody { display: block; background: none; border: none; }
+  .fabricators-table thead { display: none; }
+  .fabricators-table tr {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+    margin-bottom: 0.75rem;
+    padding: 1rem 1.05rem;
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 10px 28px rgba(0, 0, 0, 0.28);
+  }
+  .fabricators-table td {
+    display: block;
+    padding: 0;
+    border: none;
+    background: none;
+    font-size: 0.9rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .fabricators-table td:first-child { font-size: 1.05rem; font-weight: 700; padding-bottom: 0.25rem; }
+  .fabricators-table td.empty-cell { text-align: center; }
+    .fabricators-table td.fabricator-actions { margin-top: 0.6rem; width: auto; white-space: normal; text-align: left; }
+  .fabricators-table td.fabricator-actions button { width: 100%; min-height: 40px; }
+  .fabricators-table td:has(input) { width: 100%; }
+  .fabricators-table td input { width: 100%; min-height: 40px; }
+}
+
+/* Pricing on phones: tighter panels, compact price boxes that scroll sideways, full-width add and save buttons */
+@media (max-width: 600px) {
+  .pricing-panel { padding: 0.9rem 0.85rem; }
+  .pricing-save-bar { flex-direction: column; align-items: stretch; gap: 0.5rem; }
+  .pricing-save-bar button,
+  .pricing-add-row button { width: 100%; min-height: 44px; }
+  .pricing-success { text-align: center; }
+  .pricing-add-row { flex-direction: column; align-items: stretch; gap: 0.6rem; }
+  .pricing-add-row .form-group { flex: 0 0 auto; width: 100%; }
+  .pricing-panel .leads-table td,
+  .pricing-panel .leads-table th { padding: 0.5rem 0.4rem; }
+  .pricing-panel .price-input { width: 76px; min-width: 0; padding: 0.4rem 0.45rem; font-size: 0.9rem; }
+  .pricing-panel .leads-table td:first-child { white-space: nowrap; font-size: 0.85rem; }
+}

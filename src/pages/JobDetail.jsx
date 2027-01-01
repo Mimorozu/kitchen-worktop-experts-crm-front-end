@@ -208,7 +208,7 @@ export default function JobDetail() {
                 </div>
               </div>
               <div className="job-todo-pills">
-                <JobTodos job={job} only={['invoice']} onSaved={reloadJob} onError={setError} />
+                <JobTodos job={job} only={['invoice']} onSaved={reloadJob} onError={setError} onInvoiced={() => navigate('/jobs')} />
               </div>
               <div className="form-group">
                 <label htmlFor="job-fabricator">Fabricator</label>

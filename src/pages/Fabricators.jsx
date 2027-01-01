@@ -96,7 +96,7 @@ export default function Fabricators() {
           {error && <p className="error">{error}</p>}
 
           <div className="table-scroll">
-            <table className="leads-table">
+            <table className="leads-table fabricators-table">
               <thead>
                 <tr>
                   <th>Company</th>
@@ -126,10 +126,10 @@ export default function Fabricators() {
                   ) : (
                     <tr key={f.id}>
                       <td>{f.name}</td>
-                      <td>{f.contact || '-'}</td>
-                      <td>{f.email || '-'}</td>
-                      <td>{f.phone || '-'}</td>
-                      <td><button type="button" onClick={() => startEdit(f)}>Edit</button></td>
+                      <td data-label="Contact">{f.contact || '-'}</td>
+                      <td data-label="Email">{f.email || '-'}</td>
+                      <td data-label="Phone">{f.phone || '-'}</td>
+                      <td className="fabricator-actions"><button type="button" onClick={() => startEdit(f)}>Edit</button></td>
                     </tr>
                   )
                 ))}

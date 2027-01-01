@@ -116,7 +116,7 @@ export default function Jobs() {
           {actionError && <p className="error">{actionError}</p>}
 
           <div className="table-scroll">
-            <table className="leads-table">
+            <table className="leads-table jobs-table">
               <thead>
                 <tr>
                   <th className="lead-avatar-col" aria-label="Photo"></th>
@@ -138,9 +138,9 @@ export default function Jobs() {
                     hideStatus
                     jobLine={lead.phone}
                   >
-                    <td className="lead-date-col" title={dayMonthYear(lead.cabinetInstallDate)}>{isCabinetInstallConfirmed(lead) ? 'Completed' : countdownLabel(lead.cabinetInstallDate)}</td>
-                    <td className="lead-date-col" title={dayMonthYear(lead.templateDate)}>{lead.templateDone ? 'Completed' : countdownLabel(lead.templateDate)}</td>
-                    <td className="lead-date-col" title={dayMonthYear(lead.installDate)}>{lead.installDone ? 'Completed' : countdownLabel(lead.installDate)}</td>
+                    <td className="lead-date-col" data-label="Cabinet" title={dayMonthYear(lead.cabinetInstallDate)}>{isCabinetInstallConfirmed(lead) ? 'Completed' : countdownLabel(lead.cabinetInstallDate)}</td>
+                    <td className="lead-date-col" data-label="Template" title={dayMonthYear(lead.templateDate)}>{lead.templateDone ? 'Completed' : countdownLabel(lead.templateDate)}</td>
+                    <td className="lead-date-col" data-label="Install" title={dayMonthYear(lead.installDate)}>{lead.installDone ? 'Completed' : countdownLabel(lead.installDate)}</td>
                     <td className="job-actions-cell" onClick={(e) => e.stopPropagation()}>
                       <JobTodos job={lead} onSaved={reloadJobs} onError={setActionError} />
                     </td>
