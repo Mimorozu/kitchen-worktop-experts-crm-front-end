@@ -101,15 +101,16 @@ export default function History() {
           <ul className="payments-list">
             {visible.map((j) => (
               <li key={j.id} className="history-row" onClick={() => navigate(`/history/${j.id}`)}>
-                <span className="payments-invoice">{j.invoiceNumber}</span>
-                <span className="payments-date">{dayMonthYear(j.invoicedAt?.slice(0, 10))}</span>
-                <span className="payments-name">
-                  {j.name}
+                <span className="history-main">
+                  <span className="payments-name">{j.name}</span>
                   <span className="payments-ref">Ref {j.reference}</span>
+                  <span className="payments-ref">{j.invoiceNumber}</span>
                 </span>
-                <span className="payments-method">{j.postcode}</span>
-                <span className="payments-method">{marginShort(j)}</span>
-                <span className="payments-amount">{money(j.quoteValue)}</span>
+                <span className="history-side">
+                  <span className="payments-amount">{money(j.quoteValue)}</span>
+                  <span className={`history-margin${marginShort(j) ? "" : " history-margin-empty"}`}>{marginShort(j) ? `Margin ${marginShort(j)}` : "Margin not recorded"}</span>
+                </span>
+                <span className="history-date">{dayMonthYear(j.invoicedAt?.slice(0, 10))}</span>
               </li>
             ))}
           </ul>

@@ -35,7 +35,8 @@ const INSTALL_STEP = {
 // onSaved reloads the page data after a change; onError shows a failed save on the page.
 // `only` limits which pills show (cabinet, template, templateDay, install, invoice). Omit it to show them all.
 // `showDone` keeps finished steps visible as green, struck-through pills (used on the job card).
-export default function JobTodos({ job, onSaved, onError, only, showDone = false }) {
+// `onInvoiced` runs after the job is invoiced (the job card uses it to go back to the list).
+export default function JobTodos({ job, onSaved, onError, only, showDone = false, onInvoiced }) {
   const show = (key) => !only || only.includes(key)
   const [cabinetOpen, setCabinetOpen] = useState(false)
   const [cabinetBusy, setCabinetBusy] = useState(false)
@@ -113,7 +114,8 @@ export default function JobTodos({ job, onSaved, onError, only, showDone = false
   const handleInvoice = async () => {
     if (!window.confirm('Invoice this job? This assigns an invoice number and cannot be undone.')) return
     onError('')
-    await save({ status: 'Invoiced' })
+    const saved = await save({ status: 'Invoiced' })
+    if (saved && onInvoiced) onInvoiced()
   }
 
   const openStep = (kind) => {

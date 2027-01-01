@@ -61,13 +61,6 @@ export default function Payments() {
   if (loading) return <p className="loading">Loading payments...</p>
   if (error) return <p className="error">{error}</p>
 
-  const thisMonth = new Date().toISOString().slice(0, 7)
-  const totalReceived = paid.reduce((sum, j) => sum + Number(j.paymentAmount || 0), 0)
-  const receivedThisMonth = paid
-    .filter((j) => (j.paymentDate || '').startsWith(thisMonth))
-    .reduce((sum, j) => sum + Number(j.paymentAmount || 0), 0)
-  const awaiting = jobs.filter((j) => !j.paidAt).length
-
   return (
     <div>
       <Navbar onLogout={handleLogout} />
@@ -75,21 +68,6 @@ export default function Payments() {
         <Sidebar />
         <div className="payments-page">
           <h1>Payments</h1>
-
-          <div className="payments-summary">
-            <div className="payments-box">
-              <span className="payments-box-label">Total received</span>
-              <span className="payments-box-value">{money(totalReceived)}</span>
-            </div>
-            <div className="payments-box">
-              <span className="payments-box-label">Received this month</span>
-              <span className="payments-box-value">{money(receivedThisMonth)}</span>
-            </div>
-            <div className="payments-box">
-              <span className="payments-box-label">Awaiting payment</span>
-              <span className="payments-box-value">{awaiting} {awaiting === 1 ? 'job' : 'jobs'}</span>
-            </div>
-          </div>
 
           <div className="dashboard-toolbar">
             <div className="payments-search">
