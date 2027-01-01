@@ -77,6 +77,8 @@ app.put('/api/jobs/:id', async (req, res) => {
   if (changes.fabricatorId !== undefined && changes.fabricatorId !== null && !store.getFabricatorById(changes.fabricatorId)) {
     return res.status(400).json({ message: 'Choose a fabricator from the list' })
   }
+  // Marking the template done moves a booked job to Templated
+  if (changes.templateDone === true && existing.status === 'Booked' && changes.status === undefined) changes.status = 'Templated'
   const check = workflow.checkJobUpdate(existing, changes, store.getJobs())
   if (check.error) return res.status(400).json({ message: check.error })
   const updated = store.updateJob(req.params.id, { ...changes, ...check.data })

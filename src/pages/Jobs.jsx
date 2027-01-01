@@ -33,7 +33,7 @@ const INSTALL_STEP = {
   dateLabel: 'New install date'
 }
 import { JOB_STATUSES } from '../constants'
-import { isCabinetInstallToday, isCabinetInstallConfirmed, isTemplateDue, isTemplateDayMissing, isInstallDue, countdownLabel } from '../utils/leads'
+import { isCabinetInstallToday, isCabinetInstallConfirmed, isTemplateDue, isTemplateDayMissing, isReadyToInvoice, isInstallDue, countdownLabel } from '../utils/leads'
 
 // Day, month, year from a YYYY-MM-DD date, e.g. 30/12/2026, for hover text
 const dayMonthYear = (isoDate) => {
@@ -126,6 +126,13 @@ export default function Jobs() {
     else setStepError('Could not confirm')
   }
 
+  // Invoices the job: the server assigns the invoice number and checks the payment is recorded
+  const handleInvoice = async (job) => {
+    if (!window.confirm('Invoice this job? This assigns an invoice number and cannot be undone.')) return
+    setActionError('')
+    await changeJob(job, { status: 'Invoiced' })
+  }
+
   const rescheduleStep = async (date) => {
     const dateField = stepKind === 'install' ? 'installDate' : 'templateDate'
     setStepBusy(true)
@@ -168,7 +175,8 @@ export default function Jobs() {
         job.name?.toLowerCase().includes(term) ||
         job.email?.toLowerCase().includes(term) ||
         job.postcode?.toLowerCase().includes(term)
-      const matchesStatus = !statusFilter || job.status === statusFilter
+      // Invoiced jobs leave this list and live in History
+      const matchesStatus = statusFilter ? job.status === statusFilter : job.status !== 'Invoiced'
       return matchesTerm && matchesStatus
     })
 
@@ -206,7 +214,7 @@ export default function Jobs() {
             />
             <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
               <option value="">All job statuses</option>
-              {JOB_STATUSES.map((s) => (
+              {JOB_STATUSES.filter((s) => s !== 'Invoiced').map((s) => (
                 <option key={s} value={s}>{s}</option>
               ))}
             </select>
@@ -244,6 +252,11 @@ export default function Jobs() {
                       {isCabinetInstallToday(lead) && (
                         <button type="button" className="job-alert" onClick={() => { setAlertError(''); setAlertJob(lead) }}>
                           Call customer - confirm cabinets have been installed
+                        </button>
+                      )}
+                      {isReadyToInvoice(lead) && (
+                        <button type="button" className="job-alert" onClick={() => handleInvoice(lead)}>
+                          invoice and clear
                         </button>
                       )}
                       {isTemplateDue(lead) && (

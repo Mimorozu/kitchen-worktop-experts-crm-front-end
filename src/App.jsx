@@ -10,6 +10,8 @@ import JobDetail from './pages/JobDetail'
 import PricingSettings from './pages/PricingSettings'
 import Fabricators from './pages/Fabricators'
 import Payments from './pages/Payments'
+import History from './pages/History'
+import InvoiceView from './pages/InvoiceView'
 import Calendar from './pages/Calendar'
 import VerifyEmail from './pages/VerifyEmail'
 import ForgotPassword from './pages/ForgotPassword'
@@ -66,7 +68,18 @@ export default function App() {
             <Fabricators />
           </ProtectedRoute>
         } />
+        <Route path="/history" element={
+          <ProtectedRoute>
+            <History />
+          </ProtectedRoute>
+        } />
+        <Route path="/history/:id" element={
+          <ProtectedRoute>
+            <InvoiceView />
+          </ProtectedRoute>
+        } />
         <Route path="/payments" element={
+
           <ProtectedRoute>
             <Payments />
           </ProtectedRoute>
