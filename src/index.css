@@ -1321,6 +1321,27 @@ body {
   gap: 0 1rem;
 }
 
+/* Job calculator: compact pairs of fields with placeholders instead of labels */
+.calc-compact { gap: 0.5rem; margin-bottom: 0.5rem; }
+.calc-compact > * { min-width: 0; margin: 0; }
+.calc-compact input,
+.calc-compact select {
+  width: 100%;
+  min-width: 0;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface-alt);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+.calc-compact select:disabled { opacity: 0.5; }
+
+/* Job calculator: Use as quote value and Export Quote share one line */
+.calc-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.75rem; }
+.calc-actions > button { width: 100%; margin-top: 0; }
+.calc-compact input::placeholder { color: var(--text-muted); }
+
 .calc-summary {
   margin-top: 0.75rem;
   padding-top: 1rem;

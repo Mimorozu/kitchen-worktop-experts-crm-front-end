@@ -31,19 +31,20 @@ export default function JobCalculator({ lead, onUseQuote, quoteLocked }) {
 }
 
 function JobCalculatorForm({ lead, pricing, onUseQuote, quoteLocked }) {
-  const [slabName, setSlabName] = useState(pricing.slabs[0]?.name ?? '')
-  const [finish, setFinish] = useState('Polished')
+  // Slab, finish and quantity start blank so their placeholders show; blank counts as zero
+  const [slabName, setSlabName] = useState('')
+  const [finish, setFinish] = useState('')
   const [thickness, setThickness] = useState('20mm')
-  const [quantity, setQuantity] = useState(1)
+  const [quantity, setQuantity] = useState('')
   const [exporting, setExporting] = useState(false)
 
   const slab = pricing.slabs.find((s) => s.name === slabName)
-  const availableFinishes = slab ? Object.keys(slab.finishes) : ['Polished']
-  const activeFinish = availableFinishes.includes(finish) ? finish : availableFinishes[0]
+  const availableFinishes = slab ? Object.keys(slab.finishes) : []
+  const activeFinish = availableFinishes.includes(finish) ? finish : (availableFinishes[0] ?? '')
 
   const handleSlabChange = (e) => {
     setSlabName(e.target.value)
-    setFinish('Polished')
+    setFinish('')
   }
 
   const { slabCost, cuttingCost, margin, subtotal, vat, total } = calculateJob(pricing, {
@@ -75,43 +76,35 @@ function JobCalculatorForm({ lead, pricing, onUseQuote, quoteLocked }) {
     <div className="activity-panel">
       <h2>Job Calculator</h2>
 
-      <div className="form-group">
-        <label>Slab Name</label>
-        <select value={slabName} onChange={handleSlabChange}>
+      <div className="calc-row calc-compact">
+        <select aria-label="Slab name" value={slabName} onChange={handleSlabChange}>
+          <option value="" disabled>Slab name</option>
           {pricing.slabs.map((s) => (
             <option key={s.name} value={s.name}>{s.name}</option>
           ))}
         </select>
+        <select aria-label="Finish" value={activeFinish} onChange={(e) => setFinish(e.target.value)} disabled={availableFinishes.length < 2}>
+          <option value="" disabled>Finish</option>
+          {availableFinishes.map((f) => (
+            <option key={f} value={f}>{f}</option>
+          ))}
+        </select>
       </div>
 
-      <div className="calc-row">
-        <div className="form-group">
-          <label>Finish</label>
-          <select value={activeFinish} onChange={(e) => setFinish(e.target.value)} disabled={availableFinishes.length < 2}>
-            {availableFinishes.map((f) => (
-              <option key={f} value={f}>{f}</option>
-            ))}
-          </select>
-        </div>
-
-        <div className="form-group">
-          <label>Thickness</label>
-          <select value={thickness} onChange={(e) => setThickness(e.target.value)}>
-            <option value="20mm">20mm</option>
-            <option value="30mm">30mm</option>
-          </select>
-        </div>
-      </div>
-
-      <div className="form-group">
-        <label>Slab Quantity</label>
+      <div className="calc-row calc-compact">
         <input
           type="number"
           min="1"
           step="1"
+          placeholder="Slab qty"
+          aria-label="Slab quantity"
           value={quantity}
           onChange={(e) => setQuantity(e.target.value)}
         />
+        <select aria-label="Thickness" value={thickness} onChange={(e) => setThickness(e.target.value)}>
+          <option value="20mm">20mm</option>
+          <option value="30mm">30mm</option>
+        </select>
       </div>
 
       <div className="calc-summary">
@@ -141,30 +134,32 @@ function JobCalculatorForm({ lead, pricing, onUseQuote, quoteLocked }) {
         </div>
       </div>
 
-      {onUseQuote && (
-        <button
-          type="button"
-          className="export-quote-btn"
-          onClick={() => onUseQuote(Math.round(total * 100) / 100, {
-            selectedMaterial: slabName,
-            materialFinish: activeFinish,
-            materialThickness: thickness === '20mm' ? '20 mm' : '30 mm',
-            quantity: String(quantity)
-          }, {
-            // Margin breakdown, ex-VAT, saved with the quote
-            costPrice: Math.round((slabCost + cuttingCost) * 100) / 100,
-            marginRate: pricing.marginRate ?? 0,
-            marginAmount: Math.round(margin * 100) / 100
-          })}
-          disabled={quoteLocked}
-          title={quoteLocked ? 'The quote is locked once the job is booked' : undefined}
-        >
-          Use as quote value
+      <div className="calc-actions">
+        {onUseQuote && (
+          <button
+            type="button"
+            className="export-quote-btn"
+            disabled={quoteLocked || !slabName || !quantity}
+            onClick={() => onUseQuote(Math.round(total * 100) / 100, {
+              selectedMaterial: slabName,
+              materialFinish: activeFinish,
+              materialThickness: thickness === '20mm' ? '20 mm' : '30 mm',
+              quantity: String(quantity)
+            }, {
+              // Margin breakdown, ex-VAT, saved with the quote
+              costPrice: Math.round((slabCost + cuttingCost) * 100) / 100,
+              marginRate: pricing.marginRate ?? 0,
+              marginAmount: Math.round(margin * 100) / 100
+            })}
+            title={quoteLocked ? 'The quote is locked once the job is booked' : undefined}
+          >
+            Use as quote value
+          </button>
+        )}
+        <button type="button" className="export-quote-btn" onClick={handleExport} disabled={exporting || !slabName || !quantity}>
+          {exporting ? 'Generating...' : 'Export Quote (PDF)'}
         </button>
-      )}
-      <button type="button" className="export-quote-btn" onClick={handleExport} disabled={exporting}>
-        {exporting ? 'Generating...' : 'Export Quote (PDF)'}
-      </button>
+      </div>
     </div>
   )
 }
