@@ -26,6 +26,17 @@ const weekStart = (d) => {
   return start
 }
 
+// Pie colours for lead sources; unknown sources fall back to grey
+const SOURCE_COLOURS = {
+  Website: '#ff6b81',
+  Referral: '#5eead4',
+  Phone: '#f5c451',
+  'Google Ads': '#7c9cff',
+  'Trade Show': '#c084fc',
+  Other: '#9ca3af',
+  Unknown: '#4b5563'
+}
+
 const currency = (n) => `£${n.toLocaleString('en-GB', { maximumFractionDigits: 0 })}`
 const sum = (items, field) => items.reduce((total, item) => total + (parseFloat(item[field]) || 0), 0)
 
@@ -145,7 +156,25 @@ export default function Reports() {
     const conversionPct = leads.length ? (convertedLeads / leads.length) * 100 : 0
     const leadsPerConversion = convertedLeads ? leads.length / convertedLeads : 0
 
+    // All leads counted by where they came from
+    const sourceCounts = {}
+    for (const l of leads) {
+      const source = l.source || 'Unknown'
+      sourceCounts[source] = (sourceCounts[source] || 0) + 1
+    }
+    const invoiceSources = Object.entries(sourceCounts)
+      .map(([label, count]) => ({ label, count, pct: (count / leads.length) * 100, colour: SOURCE_COLOURS[label] || SOURCE_COLOURS.Other }))
+      .sort((a, b) => b.count - a.count)
+    // Each slice starts where the slices before it end
+    const slices = invoiceSources.map((src, i) => {
+      const from = invoiceSources.slice(0, i).reduce((t, x) => t + x.pct, 0)
+      return `${src.colour} ${from}% ${from + src.pct}%`
+    })
+    const sourceGradient = slices.length ? `conic-gradient(${slices.join(', ')})` : 'rgba(255, 255, 255, 0.1)'
+
     return {
+      invoiceSources,
+      sourceGradient,
       convertedLeads,
       conversionPct,
       leadsPerConversion,
@@ -268,20 +297,20 @@ export default function Reports() {
             </div>
 
             <div className="report-panel">
-              <h2>Jobs to invoice</h2>
-              <div className="bar-list">
-                {stats.byStage.map((row) => (
-                  <div className="bar-row" key={row.label}>
-                    <span className="bar-row-label">{row.label}</span>
-                    <div className="bar-track">
-                      <div className={`bar-fill status-${row.label.toLowerCase()}-fill`} style={{ width: `${row.pct}%` }} />
-                    </div>
-                    <span className="bar-row-count">{row.count}</span>
-                  </div>
-                ))}
+              <h2>Leads by source</h2>
+              <div className="source-pie-wrap">
+                <div className="source-pie" style={{ background: stats.sourceGradient }} title="Leads by source" />
+                <ul className="source-legend">
+                  {stats.invoiceSources.map((src) => (
+                    <li key={src.label}>
+                      <span className="source-swatch" style={{ background: src.colour }} />
+                      {src.label} <strong>{src.count}</strong> ({src.pct.toFixed(0)}%)
+                    </li>
+                  ))}
+                  {stats.invoiceSources.length === 0 && <li className="activity-empty">No leads yet</li>}
+                </ul>
               </div>
             </div>
-
             <div className="report-panel">
               <h2>Open to-dos</h2>
               <ul className="report-list">
