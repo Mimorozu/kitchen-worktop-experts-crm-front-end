@@ -58,6 +58,7 @@ export default function Calendar() {
         name: lead.name,
         postcode: lead.postcode,
         date: lead.firstVisitDate,
+        time: lead.firstVisitTime,
         path: `/leads/${lead.id}`,
       })
     }
@@ -147,7 +148,7 @@ export default function Calendar() {
                         title={`${KIND_LABEL[event.kind]}: ${event.name}${event.postcode ? `, ${event.postcode}` : ''}`}
                         onClick={() => navigate(event.path)}
                       >
-                        {event.name}
+                        {event.time ? `${event.time} ` : ''}{event.name}
                       </button>
                     ))}
                   </div>
@@ -174,7 +175,7 @@ export default function Calendar() {
                             <span className="calendar-agenda-date">
                               {new Date(`${event.date}T00:00:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric' })}
                             </span>
-                            <span className="calendar-agenda-name">{event.name}</span>
+                            <span className="calendar-agenda-name">{event.time ? `${event.time} ` : ''}{event.name}</span>
                             {event.postcode && <span className="calendar-agenda-postcode">{event.postcode}</span>}
                           </button>
                         </li>

@@ -175,6 +175,8 @@ const createJobFromLead = (lead, status) => {
     materialThickness: lead.materialThickness || '',
     materialFinish: lead.materialFinish || '',
     quoteValue: Number(lead.quoteValue) || 0,
+    firstVisitDate: lead.firstVisitDate || '',
+    firstVisitTime: lead.firstVisitTime || '',
     costPrice: lead.costPrice ?? null,
     marginRate: lead.marginRate ?? null,
     marginAmount: lead.marginAmount ?? null,
