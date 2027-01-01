@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { PAYMENT_METHODS } from '../constants'
 
 const todayISO = () => {
   const d = new Date()
@@ -10,11 +11,12 @@ const todayISO = () => {
 export default function ConvertToJobDialog({ busy, error, initialCabinetInstallDate, onCancel, onConfirm }) {
   const [paymentAmount, setPaymentAmount] = useState('')
   const [paymentDate, setPaymentDate] = useState(todayISO)
+  const [paymentMethod, setPaymentMethod] = useState('')
   const [cabinetInstallDate, setCabinetInstallDate] = useState(initialCabinetInstallDate || '')
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    onConfirm({ paymentAmount: Number(paymentAmount), paymentDate, cabinetInstallDate })
+    onConfirm({ paymentAmount: Number(paymentAmount), paymentDate, paymentMethod, cabinetInstallDate })
   }
 
   return (
@@ -39,6 +41,16 @@ export default function ConvertToJobDialog({ busy, error, initialCabinetInstallD
         <div className="form-group">
           <label>Payment date</label>
           <input type="date" value={paymentDate} onChange={(e) => setPaymentDate(e.target.value)} required />
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="convert-payment-method">Payment method</label>
+          <select id="convert-payment-method" value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)} required>
+            <option value="" disabled>Choose</option>
+            {PAYMENT_METHODS.map((m) => (
+              <option key={m} value={m}>{m}</option>
+            ))}
+          </select>
         </div>
 
         <div className="form-group">

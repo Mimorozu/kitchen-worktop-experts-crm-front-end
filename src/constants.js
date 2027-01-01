@@ -4,6 +4,9 @@ export const STATUSES = ['New', 'First Visit Booked', 'Quoted', 'Converted', 'Lo
 // Job statuses, used on the Jobs page and job detail
 export const JOB_STATUSES = ['Booked', 'Fitted', 'Invoiced']
 
+// How a job is paid. Payments are always taken in full.
+export const PAYMENT_METHODS = ['Card', 'Bank transfer', 'Cash', 'Cheque']
+
 export const SOURCES = ['Website', 'Referral', 'Phone', 'Google Ads', 'Trade Show', 'Other']
 
 // Job checklist, shown on the job page

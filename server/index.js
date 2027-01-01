@@ -71,7 +71,8 @@ app.get('/api/jobs/:id', (req, res) => {
 app.put('/api/jobs/:id', async (req, res) => {
   const existing = store.getJobById(req.params.id)
   if (!existing) return res.status(404).json({ message: 'Job not found' })
-  const { purchaseOrders, ...changes } = req.body || {}
+  const changes = { ...(req.body || {}) }
+  delete changes.purchaseOrders
   // A job can only be given a fabricator that exists, or none
   if (changes.fabricatorId !== undefined && changes.fabricatorId !== null && !store.getFabricatorById(changes.fabricatorId)) {
     return res.status(400).json({ message: 'Choose a fabricator from the list' })
@@ -150,6 +151,7 @@ app.post('/api/leads/:id/convert', (req, res) => {
   res.status(201).json(store.convertLead(req.params.id, {
     paymentAmount: Number(req.body.paymentAmount),
     paymentDate: req.body.paymentDate,
+    paymentMethod: req.body.paymentMethod,
     cabinetInstallDate: req.body.cabinetInstallDate
   }))
 })

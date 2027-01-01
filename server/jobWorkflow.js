@@ -4,6 +4,8 @@ export const LEAD_STATUSES = ['New', 'First Visit Booked', 'Quoted', 'Converted'
 export const JOB_STATUSES = ['Booked', 'Fitted', 'Invoiced']
 export const CHECKLIST_FIELDS = ['orderPlaced', 'slabReceived', 'templateDone', 'cuttingDone']
 export const MATERIAL_FIELDS = ['materialName', 'materialThickness', 'materialFinish', 'quantity']
+// How a job was paid. Payments are always taken in full.
+export const PAYMENT_METHODS = ['Card', 'Bank transfer', 'Cash', 'Cheque']
 
 // Allowed job status moves. Each status also lists itself, so saving without a change is allowed.
 export const JOB_TRANSITIONS = {
@@ -39,10 +41,11 @@ export const checkConvert = (lead) => {
   return null
 }
 
-// The payment taken at conversion: an amount above zero and a date (YYYY-MM-DD).
+// A full payment: an amount above zero, a date (YYYY-MM-DD) and a method.
 export const checkPayment = (payment) => {
   if (!(Number(payment?.paymentAmount) > 0)) return 'Enter the payment amount'
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(payment?.paymentDate || ''))) return 'Enter the payment date'
+  if (!PAYMENT_METHODS.includes(payment?.paymentMethod)) return 'Choose how the payment was made'
   return null
 }
 
@@ -125,7 +128,15 @@ export const checkJobUpdate = (existing, changes, jobs) => {
   const materialChanged = MATERIAL_FIELDS.some((f) => changes[f] !== undefined && String(changes[f]) !== String(existing[f] ?? ''))
   if (materialChanged) return { error: 'The material details are locked once the lead is converted to a job' }
 
+  const paymentChanged = ['paymentAmount', 'paymentDate', 'paymentMethod'].some((f) => changes[f] !== undefined && String(changes[f]) !== String(existing[f] ?? ''))
+  if (paymentChanged && from === 'Invoiced') return { error: 'The payment is locked once the job is invoiced' }
+  if (changes.paymentMethod !== undefined && changes.paymentMethod !== '' && !PAYMENT_METHODS.includes(changes.paymentMethod)) {
+    return { error: 'Choose how the payment was made' }
+  }
+
   const data = {}
+  // A payment recorded on the job also marks it paid, so it can be invoiced
+  if (paymentChanged && changes.paymentDate) data.paidAt = changes.paymentDate
   if (to === 'Invoiced' && from !== 'Invoiced') {
     if (!(changes.paidAt || existing.paidAt)) return { error: 'Record the full payment before invoicing' }
     data.invoiceNumber = nextInvoiceNumber(jobs)

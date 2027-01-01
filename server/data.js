@@ -180,6 +180,9 @@ const createJobFromLead = (lead, status) => {
     installDate: lead.installDate || '',
     cabinetInstallDate: '',
     paidAt: '',
+    paymentAmount: '',
+    paymentDate: '',
+    paymentMethod: '',
     invoiceNumber: null,
     invoicedAt: null,
     orderPlaced: false,
@@ -206,6 +209,9 @@ export const convertLead = (id, payment) => {
   // Payment taken when the lead is converted
   job.paymentAmount = payment.paymentAmount
   job.paymentDate = payment.paymentDate
+  job.paymentMethod = payment.paymentMethod
+  // Full payment at conversion, so the job is paid and can be invoiced
+  job.paidAt = payment.paymentDate
   // Cabinet install date confirmed at conversion; shows on the job card and the purchase order
   job.cabinetInstallDate = payment.cabinetInstallDate
   lead.activityLog.push({ id: `a${nextActivityId++}`, type: 'status', message: `Converted to job ${job.id}`, createdAt: now })
