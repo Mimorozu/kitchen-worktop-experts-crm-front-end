@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { getJob, updateJob, createPurchaseOrder } from '../api/jobs'
+import { marginLabel } from '../utils/margin'
 import { getFabricators } from '../api/fabricators'
 import { logout, errorMessage } from '../api/auth'
 import Navbar from '../components/Navbar'
@@ -121,6 +122,7 @@ export default function JobDetail() {
               <div className="form-group">
                   <label>Quote value</label>
                   <div className="job-fact-value">£{Number(job.quoteValue).toFixed(2)}</div>
+                  <div className="job-fact-note">{marginLabel(job)}</div>
                 </div>
               <div className="form-group job-fact-full">
                   <label>Payment</label>
