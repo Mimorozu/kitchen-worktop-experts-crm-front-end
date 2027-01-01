@@ -52,6 +52,7 @@ const buildForm = (data) => ({
   materialFinish: data.materialFinish || '',
   quantity: data.quantity ?? '',
   firstVisitDate: dateOnly(data.firstVisitDate),
+  firstVisitTime: data.firstVisitTime || '',
   templateDate: dateOnly(data.templateDate),
   installDate: dateOnly(data.installDate),
   kitchenInstallDate: dateOnly(data.kitchenInstallDate),
@@ -431,6 +432,11 @@ export default function LeadDetail() {
         <div className="form-group">
           <label>First Visit</label>
           <input name="firstVisitDate" type="date" value={form.firstVisitDate} onChange={handleChange} onBlur={handleFieldBlur} />
+        </div>
+
+        <div className="form-group">
+          <label>First Visit time</label>
+          <input name="firstVisitTime" type="time" value={form.firstVisitTime} onChange={handleChange} onBlur={handleFieldBlur} />
         </div>
 
         <div className="form-group">

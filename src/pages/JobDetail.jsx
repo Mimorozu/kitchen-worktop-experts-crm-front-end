@@ -158,6 +158,13 @@ export default function JobDetail() {
             <div className="job-facts">
               <div className="job-facts-stack">
                 <div className="form-group">
+                  <label>First visit</label>
+                  <input
+                    value={job.firstVisitDate ? `${job.firstVisitDate.split('-').reverse().join('/')}${job.firstVisitTime ? ` at ${job.firstVisitTime}` : ''}` : 'Not recorded'}
+                    disabled
+                  />
+                </div>
+                <div className="form-group">
                   <label htmlFor="cabinet-install-date">Cabinet install date</label>
                   <input
                     id="cabinet-install-date"
