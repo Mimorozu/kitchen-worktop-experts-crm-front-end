@@ -2688,3 +2688,173 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .source-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 0.9rem; }
 .source-legend li { display: flex; align-items: center; gap: 2px; }
 .source-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 8px; }
+
+/* Login on phones: roomy touch targets, no iOS zoom on inputs, box uses the width it has */
+@media (max-width: 600px) {
+  .login-container { padding: 1rem; align-items: flex-start; padding-top: max(2rem, env(safe-area-inset-top)); }
+  .login-box { padding: 1.5rem 1.1rem; border-radius: 14px; }
+  .login-box h1 { font-size: 1.05rem; }
+  .login-box h2 { font-size: 1.3rem; margin-bottom: 1.25rem; }
+  .login-box input { font-size: 16px; min-height: 46px; }
+  .login-box button[type="submit"] { font-size: 16px; min-height: 48px; }
+  .auth-links { margin-top: 1rem; }
+  .auth-links a { display: inline-block; padding: 0.5rem 0; }
+}
+
+/* Login: glassmorphism to match the app. Frosted panel over a soft mesh, thin light borders, clear focus */
+.login-container {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 15% 15%, rgba(233, 69, 96, 0.22), transparent 42%),
+    radial-gradient(circle at 85% 85%, rgba(99, 102, 241, 0.18), transparent 45%),
+    var(--bg);
+}
+
+.login-box {
+  position: relative;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.04));
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.login-box h1 {
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.login-box h2 {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.login-box .form-group input {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--text);
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.login-box .form-group input::placeholder {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.login-box .form-group input:hover {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.login-box .form-group input:focus {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(233, 69, 96, 0.8);
+  box-shadow: 0 0 0 3px rgba(233, 69, 96, 0.22);
+}
+
+.login-box button[type="submit"] {
+  background: linear-gradient(135deg, #f0577a, #c2293f);
+  box-shadow: 0 8px 22px rgba(194, 41, 63, 0.35);
+  transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.login-box button[type="submit"]:hover:not(:disabled) {
+  background: linear-gradient(135deg, #f0577a, #c2293f);
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 28px rgba(194, 41, 63, 0.45);
+}
+
+.login-box button[type="submit"]:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.login-box button[type="submit"]:focus-visible {
+  outline: 3px solid rgba(233, 69, 96, 0.5);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-box button[type="submit"],
+  .login-box .form-group input { transition: none; }
+}
+
+/* Lead list on phones: email stays on the lead page, not in the list */
+@media (max-width: 600px) {
+  .table-scroll .leads-table .lead-email-line { display: none; }
+}
+
+/* Lead list on phones: postcode sits beside the name, not in the Job column */
+.lead-name-postcode { display: none; }
+@media (max-width: 600px) {
+  .table-scroll .leads-table .lead-name-postcode {
+    display: inline;
+    margin-left: 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    opacity: 0.75;
+    white-space: nowrap;
+  }
+  .table-scroll .leads-table .lead-job-postcode { display: none; }
+}
+
+/* Lead cards on phones: clearer name and detail hierarchy, roomier touch targets */
+@media (max-width: 600px) {
+  .table-scroll .leads-table tr.lead-row {
+    gap: 0.3rem 0.85rem;
+    padding: 0.95rem 1rem;
+    margin-bottom: 0.7rem;
+    border-radius: 16px;
+    min-height: 64px;
+  }
+  .table-scroll .leads-table td.lead-avatar-col .lead-avatar {
+    width: 46px;
+    height: 46px;
+  }
+  .table-scroll .leads-table td.lead-name-col {
+    font-size: 1.02rem;
+    letter-spacing: -0.01em;
+  }
+  .table-scroll .leads-table td.lead-name-col .lead-sub,
+  .table-scroll .leads-table td.lead-job-col .lead-sub {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+  }
+  .table-scroll .leads-table td.lead-job-col {
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  .table-scroll .leads-table .status-badge {
+    font-size: 0.72rem;
+    padding: 0.22rem 0.6rem;
+  }
+}
+
+/* Lead cards on phones: one even rhythm between lines, pills on a tight baseline, avatar lined up with the name */
+@media (max-width: 600px) {
+  .table-scroll .leads-table tr.lead-row {
+    gap: 0.4rem 0.85rem;
+    padding: 0.9rem 1rem;
+  }
+  .table-scroll .leads-table td.lead-avatar-col {
+    margin-top: 0.1rem;
+  }
+  .table-scroll .leads-table td.lead-name-col .lead-sub,
+  .table-scroll .leads-table td.lead-job-col .lead-sub {
+    line-height: 1.35;
+  }
+  .table-scroll .leads-table td.lead-name-col {
+    gap: 0.4rem;
+    line-height: 1.35;
+  }
+  .table-scroll .leads-table td:not(.lead-avatar-col):not(.lead-name-col):not(.lead-job-col) {
+    line-height: 1.2;
+  }
+  .table-scroll .leads-table .status-badge,
+  .table-scroll .leads-table .todo-tag {
+    display: inline-flex;
+    align-items: center;
+    line-height: 1.2;
+  }
+}

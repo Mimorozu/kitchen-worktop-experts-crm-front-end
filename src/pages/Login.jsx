@@ -26,22 +26,24 @@ export default function Login() {
         <h2>CRM Login</h2>
         <form onSubmit={handleSubmit}>
           <div className="form-group">
-            <label>Email</label>
             <input
               type="email"
+              aria-label="Email"
+              autoComplete="username"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@kitchenworktopexperts.co.uk"
+              placeholder="Email"
               required
             />
           </div>
           <div className="form-group">
-            <label>Password</label>
             <input
               type="password"
+              aria-label="Password"
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
+              placeholder="Password"
               required
             />
           </div>
