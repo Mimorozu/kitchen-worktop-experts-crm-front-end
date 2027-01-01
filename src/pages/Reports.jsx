@@ -48,10 +48,10 @@ export default function Reports() {
       return { label: source, count, pct: total ? (count / total) * 100 : 0 }
     }).filter((s) => s.count > 0)
 
-    // Open leads only: converted leads are jobs now and lost leads are out
-    const pipelineValue = leads
-      .filter((l) => l.status !== 'Lost' && l.status !== 'Converted')
-      .reduce((sum, l) => sum + (parseFloat(l.quoteValue) || 0), 0)
+    // Jobs not yet invoiced: their quote value, still to be billed
+    const uninvoicedValue = jobs
+      .filter((j) => !j.invoiceNumber)
+      .reduce((sum, j) => sum + (parseFloat(j.quoteValue) || 0), 0)
 
     const wonValue = jobs.reduce((sum, j) => sum + (parseFloat(j.quoteValue) || 0), 0)
 
@@ -60,7 +60,7 @@ export default function Reports() {
     const closedCount = wonCount + lostCount
     const winRate = closedCount ? (wonCount / closedCount) * 100 : 0
 
-    return { total, byStatus, bySource, pipelineValue, wonValue, winRate }
+    return { total, byStatus, bySource, uninvoicedValue, wonValue, winRate }
   }, [leads, jobs])
 
   if (loading) return <p className="loading">Loading reports...</p>
@@ -82,8 +82,8 @@ export default function Reports() {
               <div className="stat-card-value">{stats.total}</div>
             </div>
             <div className="stat-card">
-              <div className="stat-card-label">Pipeline Value</div>
-              <div className="stat-card-value">{currency(stats.pipelineValue)}</div>
+              <div className="stat-card-label">Jobs Not Invoiced</div>
+              <div className="stat-card-value">{currency(stats.uninvoicedValue)}</div>
             </div>
             <div className="stat-card">
               <div className="stat-card-label">Won Value</div>

@@ -2590,3 +2590,30 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   color: var(--accent);
   font-weight: 700;
 }
+
+/* Payments ledger: summary boxes, filters and list */
+.payments-page { flex: 1; padding: 24px; min-width: 0; }
+.payments-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 16px 0; }
+.payments-box { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 12px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14); backdrop-filter: blur(10px); }
+.payments-box-label { font-size: 0.8rem; opacity: 0.75; }
+.payments-box-value { font-size: 1.4rem; font-weight: 600; }
+.payments-search { position: relative; flex: 1; max-width: 320px; display: flex; }
+.payments-search .search-input { width: 100%; max-width: none; padding-right: 2rem; }
+.payments-search-clear { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: none; border: 0; color: var(--text-faint); font-size: 1.2rem; line-height: 1; cursor: pointer; padding: 4px 6px; }
+.payments-search-clear:hover { color: var(--text); }
+.payments-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.payments-row { display: grid; grid-template-columns: 110px minmax(0, 2fr) minmax(0, 1.2fr) minmax(0, 1.2fr) 110px; gap: 12px; align-items: center; padding: 12px 16px; border-radius: 12px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14); cursor: pointer; }
+.payments-row:hover { background: rgba(255, 255, 255, 0.1); }
+.payments-ref { display: block; font-size: 0.78rem; opacity: 0.7; }
+.payments-amount { text-align: right; font-weight: 600; }
+.payments-invoice, .payments-method, .payments-date { font-size: 0.9rem; }
+@media (max-width: 640px) {
+  .payments-page { padding: 16px; }
+  .payments-summary { grid-template-columns: 1fr; }
+  .payments-search { max-width: none; flex: 1 1 100%; }
+  .payments-search-clear { min-width: 36px; min-height: 36px; }
+  .payments-row { grid-template-columns: 1fr auto; gap: 4px 12px; }
+  .payments-name { grid-column: 1 / -1; }
+  .payments-amount { text-align: right; }
+  .payments-date, .payments-method, .payments-invoice { font-size: 0.8rem; opacity: 0.8; }
+}

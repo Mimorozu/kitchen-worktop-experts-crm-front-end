@@ -8,6 +8,7 @@ import Sidebar from '../components/Sidebar'
 import { generateInvoicePdf } from '../utils/generateInvoicePdf'
 import { generatePurchaseOrderPdf } from '../utils/generatePurchaseOrderPdf'
 import { addressOf } from '../utils/leads'
+import { PAYMENT_METHODS } from '../constants'
 
 
 // Day, month, year from a YYYY-MM-DD date, e.g. 30/12/2026
@@ -46,6 +47,13 @@ export default function JobDetail() {
     }
     fetchJob()
   }, [id])
+
+  // Saves the full payment: amount, date and how it was paid
+  const handleSavePayment = (e) => {
+    e.preventDefault()
+    const form = new FormData(e.currentTarget)
+    save({ paymentAmount: Number(form.get('amount')), paymentDate: form.get('date'), paymentMethod: form.get('method') })
+  }
 
   const handleLogout = () => {
     logout()
@@ -115,9 +123,9 @@ export default function JobDetail() {
                   <div className="job-fact-value">£{Number(job.quoteValue).toFixed(2)}</div>
                 </div>
               <div className="form-group job-fact-full">
-                  <label>Paid at conversion</label>
+                  <label>Payment</label>
                   <div className="job-fact-value">
-                    {job.paymentAmount ? `£${Number(job.paymentAmount).toFixed(2)} on ${dayMonthYear(job.paymentDate)}` : 'Not recorded'}
+                    {job.paidAt ? `£${Number(job.paymentAmount).toFixed(2)} on ${dayMonthYear(job.paymentDate)}${job.paymentMethod ? ` by ${job.paymentMethod}` : ''}` : 'Not recorded'}
                   </div>
                 </div>
                   </div>
@@ -189,6 +197,39 @@ export default function JobDetail() {
                 </select>
               </div>
             </div>
+
+            <h2 className="form-section-title">Payment</h2>
+            <form
+              key={`${job.paidAt}-${job.paymentAmount}-${job.paymentMethod}`}
+              className="payment-form"
+              onSubmit={handleSavePayment}
+            >
+              <div className="form-grid">
+                <div className="form-group">
+                  <label htmlFor="pay-amount">Amount paid (£)</label>
+                  <input id="pay-amount" name="amount" type="number" min="0.01" step="0.01" required disabled={invoiced}
+                    defaultValue={job.paymentAmount || job.quoteValue || ''} />
+                </div>
+                <div className="form-group">
+                  <label htmlFor="pay-date">Date paid</label>
+                  <input id="pay-date" name="date" type="date" required disabled={invoiced} defaultValue={job.paymentDate || ''} />
+                </div>
+                <div className="form-group">
+                  <label htmlFor="pay-method">Method</label>
+                  <select id="pay-method" name="method" required disabled={invoiced} defaultValue={job.paymentMethod || ''}>
+                    <option value="" disabled>Choose</option>
+                    {PAYMENT_METHODS.map((m) => (
+                      <option key={m} value={m}>{m}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              {invoiced ? (
+                <p className="po-empty">Locked once invoiced</p>
+              ) : (
+                <button type="submit" className="export-quote-btn">{job.paidAt ? 'Update payment' : 'Record payment'}</button>
+              )}
+            </form>
 
             <h2 className="form-section-title">Invoice</h2>
             <div className="form-grid">

@@ -9,6 +9,7 @@ import Jobs from './pages/Jobs'
 import JobDetail from './pages/JobDetail'
 import PricingSettings from './pages/PricingSettings'
 import Fabricators from './pages/Fabricators'
+import Payments from './pages/Payments'
 import Calendar from './pages/Calendar'
 import VerifyEmail from './pages/VerifyEmail'
 import ForgotPassword from './pages/ForgotPassword'
@@ -65,7 +66,13 @@ export default function App() {
             <Fabricators />
           </ProtectedRoute>
         } />
+        <Route path="/payments" element={
+          <ProtectedRoute>
+            <Payments />
+          </ProtectedRoute>
+        } />
         <Route path="/calendar" element={
+
           <ProtectedRoute>
             <Calendar />
           </ProtectedRoute>
