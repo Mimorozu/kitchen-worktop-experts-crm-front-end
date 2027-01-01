@@ -7,7 +7,7 @@ export const JOB_STATUSES = ['Booked', 'Templated', 'Invoiced']
 // How a job is paid. Payments are always taken in full.
 export const PAYMENT_METHODS = ['Card', 'Bank transfer', 'Cash', 'Cheque']
 
-export const SOURCES = ['Website', 'Referral', 'Phone', 'Google Ads', 'Trade Show', 'Other']
+export const SOURCES = ['Website', 'Referral', 'Phone', 'Trade Show', 'Other']
 
 // Job checklist, shown on the job page
 export const CHECKLIST_ITEMS = [
