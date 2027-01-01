@@ -31,7 +31,6 @@ const SOURCE_COLOURS = {
   Website: '#ff6b81',
   Referral: '#5eead4',
   Phone: '#f5c451',
-  'Google Ads': '#7c9cff',
   'Trade Show': '#c084fc',
   Other: '#9ca3af',
   Unknown: '#4b5563'
