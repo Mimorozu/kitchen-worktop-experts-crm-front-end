@@ -188,6 +188,7 @@ const createJobFromLead = (lead, status) => {
     orderPlaced: false,
     slabReceived: false,
     templateDone: false,
+    installDone: false,
     cuttingDone: false,
     purchaseOrders: [],
     // Test fabricator assigned automatically to every new job (local mock only)

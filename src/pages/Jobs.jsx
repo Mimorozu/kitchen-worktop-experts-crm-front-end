@@ -6,8 +6,34 @@ import Navbar from '../components/Navbar'
 import Sidebar from '../components/Sidebar'
 import LeadRow from '../components/LeadRow'
 import CabinetInstallDialog from '../components/CabinetInstallDialog'
+import FabricatorStepDialog from '../components/FabricatorStepDialog'
+
+// Wording for each fabricator step pop-up
+const TEMPLATE_STEP = {
+  title: 'Template with fabricator',
+  doneText: 'The template was done.',
+  confirmLabel: 'Confirm template done + update install day',
+  withInstallDate: true,
+  dateField: 'templateDate',
+  dateLabel: 'New template date'
+}
+// Template day not yet known: the fabricator gives the date, which is entered here
+const TEMPLATE_DAY_STEP = {
+  title: 'Template day from fabricator',
+  dateField: 'templateDate',
+  dateLabel: 'Template day',
+  dateOnly: true,
+  saveLabel: 'Save template day'
+}
+const INSTALL_STEP = {
+  title: 'Install with fabricator',
+  doneText: 'The install was done.',
+  confirmLabel: 'Confirm install done',
+  dateField: 'installDate',
+  dateLabel: 'New install date'
+}
 import { JOB_STATUSES } from '../constants'
-import { isCabinetInstallToday, countdownLabel } from '../utils/leads'
+import { isCabinetInstallToday, isCabinetInstallConfirmed, isTemplateDue, isTemplateDayMissing, isInstallDue, countdownLabel } from '../utils/leads'
 
 // Day, month, year from a YYYY-MM-DD date, e.g. 30/12/2026, for hover text
 const dayMonthYear = (isoDate) => {
@@ -23,6 +49,11 @@ export default function Jobs() {
   const [alertJob, setAlertJob] = useState(null)
   const [alertBusy, setAlertBusy] = useState(false)
   const [alertError, setAlertError] = useState('')
+  // Fabricator step pop-up: the job it is open for, and which step (template or install)
+  const [stepJob, setStepJob] = useState(null)
+  const [stepKind, setStepKind] = useState('template')
+  const [stepBusy, setStepBusy] = useState(false)
+  const [stepError, setStepError] = useState('')
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
   const [sortKey, setSortKey] = useState('cabinetInstallDate')
@@ -45,8 +76,9 @@ export default function Jobs() {
   // Saves a change to one job and updates its row. Returns true when saved.
   const changeJob = async (job, changes) => {
     try {
-      const updated = await updateJob(job.id, changes)
-      setJobs((list) => list.map((j) => (j.id === job.id ? { ...j, ...updated } : j)))
+      await updateJob(job.id, changes)
+      // Reload from the server so every pill is worked out from the saved dates
+      setJobs(await getAllJobs())
       return true
     } catch (err) {
       setActionError(errorMessage(err, 'Could not update the job'))
@@ -67,6 +99,41 @@ export default function Jobs() {
     setAlertBusy(false)
     if (saved) closeAlert()
     else setAlertError('Could not confirm the install')
+  }
+
+  // Template and install pop-ups: confirming marks the step done, moving sets a new date
+  const openStep = (job, kind) => {
+    setStepError('')
+    setStepKind(kind)
+    setStepJob(job)
+  }
+
+  const closeStep = () => {
+    setStepJob(null)
+    setStepError('')
+  }
+
+  // Confirming a template also sets the install day, taken from the pop-up
+  const confirmStep = async (installDate) => {
+    const doneField = stepKind === 'install' ? 'installDone' : 'templateDone'
+    const changes = { [doneField]: true }
+    if (stepKind !== 'install' && installDate) changes.installDate = installDate
+    setStepBusy(true)
+    setStepError('')
+    const saved = await changeJob(stepJob, changes)
+    setStepBusy(false)
+    if (saved) closeStep()
+    else setStepError('Could not confirm')
+  }
+
+  const rescheduleStep = async (date) => {
+    const dateField = stepKind === 'install' ? 'installDate' : 'templateDate'
+    setStepBusy(true)
+    setStepError('')
+    const saved = await changeJob(stepJob, { [dateField]: date })
+    setStepBusy(false)
+    if (saved) closeStep()
+    else setStepError('Could not change the date')
   }
 
   const rescheduleInstall = async (date) => {
@@ -170,13 +237,28 @@ export default function Jobs() {
                     hideStatus
                     jobLine={lead.phone}
                   >
-                    <td className="lead-date-col" title={dayMonthYear(lead.cabinetInstallDate)}>{countdownLabel(lead.cabinetInstallDate)}</td>
-                    <td className="lead-date-col" title={dayMonthYear(lead.templateDate)}>{countdownLabel(lead.templateDate)}</td>
-                    <td className="lead-date-col" title={dayMonthYear(lead.installDate)}>{countdownLabel(lead.installDate)}</td>
+                    <td className="lead-date-col" title={dayMonthYear(lead.cabinetInstallDate)}>{isCabinetInstallConfirmed(lead) ? 'Completed' : countdownLabel(lead.cabinetInstallDate)}</td>
+                    <td className="lead-date-col" title={dayMonthYear(lead.templateDate)}>{lead.templateDone ? 'Completed' : countdownLabel(lead.templateDate)}</td>
+                    <td className="lead-date-col" title={dayMonthYear(lead.installDate)}>{lead.installDone ? 'Completed' : countdownLabel(lead.installDate)}</td>
                     <td className="job-actions-cell" onClick={(e) => e.stopPropagation()}>
                       {isCabinetInstallToday(lead) && (
                         <button type="button" className="job-alert" onClick={() => { setAlertError(''); setAlertJob(lead) }}>
-                          Confirm cabinet install
+                          Call customer - confirm cabinets have been installed
+                        </button>
+                      )}
+                      {isTemplateDue(lead) && (
+                        <button type="button" className="job-alert" onClick={() => openStep(lead, 'template')}>
+                          call fabs - confirm template done + update install
+                        </button>
+                      )}
+                      {isTemplateDayMissing(lead) && (
+                        <button type="button" className="job-alert" onClick={() => openStep(lead, 'template-day')}>
+                          Get template day from fabricator
+                        </button>
+                      )}
+                      {isInstallDue(lead) && (
+                        <button type="button" className="job-alert" onClick={() => openStep(lead, 'install')}>
+                          call fabs - check install was done
                         </button>
                       )}
                     </td>
@@ -200,6 +282,17 @@ export default function Jobs() {
           onClose={closeAlert}
           onConfirm={confirmInstall}
           onReschedule={rescheduleInstall}
+        />
+      )}
+      {stepJob && (
+        <FabricatorStepDialog
+          job={stepJob}
+          step={stepKind === 'install' ? INSTALL_STEP : stepKind === 'template-day' ? TEMPLATE_DAY_STEP : TEMPLATE_STEP}
+          busy={stepBusy}
+          error={stepError}
+          onClose={closeStep}
+          onConfirm={confirmStep}
+          onReschedule={rescheduleStep}
         />
       )}
     </div>

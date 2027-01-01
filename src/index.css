@@ -2448,13 +2448,19 @@ select:disabled {
 
 .job-alert {
   display: inline-block;
-  padding: 0.3rem 0.7rem;
-  border: 1px solid var(--accent);
+  padding: 0.35rem 0.85rem;
+  border: 1.5px solid #ff6b81;
   border-radius: 20px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--accent);
-  background: rgba(233, 69, 96, 0.12);
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+  color: #ff8fa0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.job-alert:hover {
+  background: rgba(255, 107, 129, 0.12);
 }
 
 /* Jobs list: confirm button and reschedule date on a cabinet install day */
