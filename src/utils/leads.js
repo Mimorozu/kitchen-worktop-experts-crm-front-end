@@ -2,6 +2,9 @@
 
 export const todayISO = () => new Date().toISOString().slice(0, 10)
 
+// Day part of a stored date. The API sends first visit dates as full timestamps (2027-01-04T00:00:00.000Z), so take the YYYY-MM-DD part to match calendar days
+export const dayOf = (value) => (value ? String(value).slice(0, 10) : '')
+
 // A lead needs a follow-up when its date has arrived and it is still open
 export const isDue = (lead) =>
   lead.followUpDate && lead.followUpDate <= todayISO() && lead.status !== 'Converted' && lead.status !== 'Lost'

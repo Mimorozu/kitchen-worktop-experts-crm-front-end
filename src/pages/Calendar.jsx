@@ -5,7 +5,7 @@ import { getAllJobs } from '../api/jobs'
 import { logout, errorMessage } from '../api/auth'
 import Navbar from '../components/Navbar'
 import Sidebar from '../components/Sidebar'
-import { todayISO } from '../utils/leads'
+import { todayISO, dayOf } from '../utils/leads'
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 const pad = (n) => String(n).padStart(2, '0')
@@ -52,12 +52,12 @@ export default function Calendar() {
       ;(map[date] ||= []).push(event)
     }
     for (const lead of leads) {
-      add(lead.firstVisitDate, {
+      add(dayOf(lead.firstVisitDate), {
         key: `visit-${lead.id}`,
         kind: 'visit',
         name: lead.name,
         postcode: lead.postcode,
-        date: lead.firstVisitDate,
+        date: dayOf(lead.firstVisitDate),
         time: lead.firstVisitTime,
         path: `/leads/${lead.id}`,
       })
