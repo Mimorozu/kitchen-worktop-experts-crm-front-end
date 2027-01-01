@@ -11,14 +11,15 @@ const HAIRLINE = [225, 225, 230]
 
 const MARGIN_X = 20
 const PAGE_RIGHT = 190
-const VAT_RATE = 0.2
+export const VAT_RATE = 0.2
 
 const currency = (n) => `£${n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 
 const formatDate = (iso) =>
   new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
 
-export function generateInvoicePdf(lead) {
+// Saves the invoice as a PDF. With `asUrl`, returns a link to the PDF instead, for showing it in the app
+export function generateInvoicePdf(lead, { asUrl = false } = {}) {
   const doc = new jsPDF({ unit: 'mm', format: 'a4' })
   const totalIncVat = Number(lead.quoteValue) || 0
   const netAmount = totalIncVat / (1 + VAT_RATE)
@@ -107,5 +108,6 @@ export function generateInvoicePdf(lead) {
   doc.text('Thank you for choosing Kitchen Worktop Experts.', MARGIN_X, 286)
 
   const safeName = (lead.name || 'invoice').replace(/[^a-z0-9]+/gi, '-').toLowerCase()
+  if (asUrl) return doc.output('bloburl')
   doc.save(`invoice-${lead.invoiceNumber || 'draft'}-${safeName}.pdf`)
 }

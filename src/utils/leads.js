@@ -52,6 +52,10 @@ export const isInstallDue = (job) =>
 // A completed cabinet install with no template day yet: the template day comes from the fabricator
 export const isTemplateDayMissing = (job) => isCabinetInstallConfirmed(job) && !job.templateDate
 
+// Cabinet install, template and install are all completed, and the job is not invoiced yet
+export const isReadyToInvoice = (job) =>
+  isCabinetInstallConfirmed(job) && Boolean(job.templateDone) && Boolean(job.installDone) && job.status !== 'Invoiced'
+
 // A job needs its template confirmed: the template day is today or has passed, and it is not done yet
 export const isTemplateDue = (job) =>
   Boolean(job.templateDate) && job.templateDate <= todayISO() && !job.templateDone
