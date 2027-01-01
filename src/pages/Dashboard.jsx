@@ -6,7 +6,7 @@ import Navbar from '../components/Navbar'
 import Sidebar from '../components/Sidebar'
 import { STATUSES } from '../constants'
 import LeadRow from '../components/LeadRow'
-import { isDue } from '../utils/leads'
+import { isDue, ageLabel } from '../utils/leads'
 
 
 export default function Dashboard() {
@@ -120,7 +120,7 @@ export default function Dashboard() {
                   <th>Job</th>
                   <th className="sortable" onClick={() => handleSort('status')}>Status{sortIndicator('status')}</th>
                   <th>To do</th>
-                  <th className="sortable" onClick={() => handleSort('createdAt')}>Date{sortIndicator('createdAt')}</th>
+                  <th className="sortable" onClick={() => handleSort('createdAt')}>Age{sortIndicator('createdAt')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -130,7 +130,7 @@ export default function Dashboard() {
                       {/* New leads need an appointment; the to-do clears once the status moves on */}
                       {lead.status === 'New' && <span className="todo-tag">Book appointment</span>}
                     </td>
-                    <td className="lead-date-col">{new Date(lead.createdAt).toLocaleDateString('en-GB')}</td>
+                    <td className="lead-date-col" title={new Date(lead.createdAt).toLocaleDateString('en-GB')}>{ageLabel(lead.createdAt)}</td>
                   </LeadRow>
                 ))}
                 {visibleLeads.length === 0 && (

@@ -1,6 +1,6 @@
 import { jsPDF } from 'jspdf'
 
-// Invoice for a job that has been fitted. One line, no extras. Full payment is taken up front,
+// Invoice for a job that has been templated. One line, no extras. Full payment is taken up front,
 // so the invoice shows the balance as paid. Quote values are stored inc. VAT.
 
 const NAVY = [26, 26, 46]

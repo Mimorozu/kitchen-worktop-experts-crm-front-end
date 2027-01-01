@@ -24,6 +24,23 @@ export const countdownLabel = (isoDate) => {
   return days > 0 ? `${days} ${unit}` : `${Math.abs(days)} ${unit} ago`
 }
 
+// Whole days since a timestamp, counted in local calendar days
+export const daysOld = (isoTimestamp) => {
+  const created = new Date(isoTimestamp)
+  const start = Date.UTC(created.getFullYear(), created.getMonth(), created.getDate())
+  const now = new Date()
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
+  return Math.round((today - start) / 86400000)
+}
+
+// Age text for a lead: "Today", "1 day", "12 days"
+export const ageLabel = (isoTimestamp) => {
+  if (!isoTimestamp) return '-'
+  const days = daysOld(isoTimestamp)
+  if (days <= 0) return 'Today'
+  return `${days} ${days === 1 ? 'day' : 'days'}`
+}
+
 // A job's cabinet install falls today and nobody has confirmed that date yet
 export const isCabinetInstallToday = (job) =>
   Boolean(job.cabinetInstallDate) &&
