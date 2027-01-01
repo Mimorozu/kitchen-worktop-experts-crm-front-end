@@ -1,7 +1,7 @@
 // Lead and job rules for the mock API. Leads stop at Converted; a job takes over from there.
 
 export const LEAD_STATUSES = ['New', 'First Visit Booked', 'Quoted', 'Converted', 'Lost']
-export const JOB_STATUSES = ['Booked', 'Fitted', 'Invoiced']
+export const JOB_STATUSES = ['Booked', 'Templated', 'Invoiced']
 export const CHECKLIST_FIELDS = ['orderPlaced', 'slabReceived', 'templateDone', 'cuttingDone']
 export const MATERIAL_FIELDS = ['materialName', 'materialThickness', 'materialFinish', 'quantity']
 // How a job was paid. Payments are always taken in full.
@@ -9,8 +9,8 @@ export const PAYMENT_METHODS = ['Card', 'Bank transfer', 'Cash', 'Cheque']
 
 // Allowed job status moves. Each status also lists itself, so saving without a change is allowed.
 export const JOB_TRANSITIONS = {
-  Booked: ['Booked', 'Fitted'],
-  Fitted: ['Fitted', 'Invoiced'],
+  Booked: ['Booked', 'Templated'],
+  Templated: ['Templated', 'Invoiced'],
   Invoiced: ['Invoiced']
 }
 

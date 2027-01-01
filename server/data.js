@@ -254,8 +254,10 @@ export const updateJob = (id, changes) => {
 // Seed: leads that were already booked become jobs, so the local app matches the new model
 const seedJobs = () => {
   for (const lead of leads) {
-    if (['Booked', 'Fitted', 'Invoiced'].includes(lead.status)) {
-      const status = lead.status
+    // Older lead statuses map onto the job statuses
+    const jobStatus = { Booked: 'Booked', Fitted: 'Templated', Invoiced: 'Invoiced' }[lead.status]
+    if (jobStatus) {
+      const status = jobStatus
       const job = createJobFromLead(lead, status)
       lead.status = 'Converted'
       lead.jobId = job.id
