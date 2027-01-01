@@ -1,5 +1,6 @@
 // Shared row for the leads and jobs tables, so both pages share one layout and styling
-import { avatarPhoto, addressOf, initials, isDue } from '../utils/leads'
+import { avatarPhoto, addressOf, isDue, ageLabel } from '../utils/leads'
+import { generatedAvatar } from '../utils/avatar'
 
 // One lead as a table row. `children` are extra cells added after Status by the page.
 // `details`, when given, replaces the address, phone and email under the name.
@@ -13,12 +14,15 @@ export default function LeadRow({ lead, onOpen, children, details, hideStatus = 
         {photo ? (
           <img className="lead-avatar" src={photo.url} alt="" />
         ) : (
-          <span className="lead-avatar lead-avatar-fallback" aria-hidden="true">{initials(lead.name)}</span>
+          // No uploaded photo: a generated avatar, seeded by the lead so it stays the same
+          <img className="lead-avatar" src={generatedAvatar(lead.id)} alt="" />
         )}
       </td>
       <td className="lead-name-col">
         <span className="lead-name-text">
           {lead.name}
+          {/* Postcode sits beside the name on phones; the Job column shows it on desktop */}
+          <span className="lead-name-postcode">{lead.postcode}</span>
           {isDue(lead) && <span className="due-dot" title="Follow-up due" />}
         </span>
         {/* Address shows on phones only; on the desktop table it stays out of the name cell */}
@@ -31,7 +35,7 @@ export default function LeadRow({ lead, onOpen, children, details, hideStatus = 
         )}
       </td>
       <td className="lead-job-col">
-        {lead.postcode}
+        <span className="lead-job-postcode">{lead.postcode}</span>
         {jobLine !== undefined ? (
           jobLine && <span className="lead-sub">{jobLine}</span>
         ) : (
@@ -42,8 +46,9 @@ export default function LeadRow({ lead, onOpen, children, details, hideStatus = 
       </td>
       {!hideStatus && (
         <td>
+          {/* A new lead shows its age in days in the blue pill, instead of the word New */}
           <span className={`status-badge status-${lead.status.toLowerCase().replace(/\s+/g, '-')}`}>
-            {lead.status}
+            {lead.status === 'New' ? ageLabel(lead.createdAt) : lead.status}
           </span>
         </td>
       )}
