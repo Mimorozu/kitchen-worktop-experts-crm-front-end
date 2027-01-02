@@ -1,5 +1,5 @@
 // Shared row for the leads and jobs tables, so both pages share one layout and styling
-import { avatarPhoto, addressOf, isDue, ageLabel } from '../utils/leads'
+import { avatarPhoto, addressOf, isDue, ageLabel, countdownLabel, dayOf } from '../utils/leads'
 import { generatedAvatar } from '../utils/avatar'
 
 // One lead as a table row. `children` are extra cells added after Status by the page.
@@ -48,7 +48,7 @@ export default function LeadRow({ lead, onOpen, children, details, hideStatus = 
         <td>
           {/* A new lead shows its age in days in the blue pill, instead of the word New */}
           <span className={`status-badge status-${lead.status.toLowerCase().replace(/\s+/g, '-')}`}>
-            {lead.status === 'New' ? ageLabel(lead.createdAt) : lead.status}
+            {lead.status === 'New' ? ageLabel(lead.createdAt) : lead.status === 'Warehouse Visit' ? `Warehouse Visit · ${countdownLabel(dayOf(lead.warehouseVisitDate))}` : lead.status}
           </span>
         </td>
       )}
