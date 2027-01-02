@@ -600,6 +600,12 @@ body {
   color: #2ea06e;
 }
 
+/* Supplier warehouse visits box: blue heading and dates */
+.calendar-agenda-warehouse .calendar-agenda-title,
+.calendar-agenda-warehouse .calendar-agenda-date {
+  color: #3b82f6;
+}
+
 /* First visits box: amber heading and dates */
 .calendar-agenda-visits .calendar-agenda-title,
 .calendar-agenda-visits .calendar-agenda-date {
@@ -3073,3 +3079,10 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 
 /* Lead page: received date sits under the reference number */
 .reference-received { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.15rem; }
+/* Warehouse Visit: blue lead status, calendar entries and dots */
+.status-warehouse-visit { background: rgba(59, 130, 246, 0.16); color: #93c5fd; }
+.status-warehouse-visit-fill { background: #3b82f6; }
+.calendar-visit-warehouse { background: rgba(59, 130, 246, 0.18); border-color: rgba(59, 130, 246, 0.45); border-left-color: #3b82f6; }
+.calendar-visit-warehouse:hover { background: rgba(59, 130, 246, 0.3); }
+.calendar-swatch-warehouse { background: #3b82f6; }
+.mini-cal-dot-warehouse { background: #3b82f6; }

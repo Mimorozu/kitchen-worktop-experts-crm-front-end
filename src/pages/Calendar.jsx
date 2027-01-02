@@ -10,7 +10,7 @@ import { todayISO, dayOf } from '../utils/leads'
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 const pad = (n) => String(n).padStart(2, '0')
 const isoOf = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`
-const KIND_LABEL = { visit: 'First visit', install: 'Cabinet install' }
+const KIND_LABEL = { visit: 'First visit', install: 'Cabinet install', warehouse: 'Supplier warehouse visit' }
 
 // Month grid of first visits (leads) and cabinet installs (jobs), Monday first
 export default function Calendar() {
@@ -62,6 +62,17 @@ export default function Calendar() {
         path: `/leads/${lead.id}`,
       })
     }
+    // Supplier warehouse visits, shown in blue
+    for (const lead of leads) {
+      add(dayOf(lead.warehouseVisitDate), {
+        key: `warehouse-${lead.id}`,
+        kind: 'warehouse',
+        name: lead.name,
+        postcode: lead.postcode,
+        date: dayOf(lead.warehouseVisitDate),
+        path: `/leads/${lead.id}`,
+      })
+    }
     for (const job of jobs) {
       add(job.cabinetInstallDate, {
         key: `install-${job.id}`,
@@ -94,6 +105,7 @@ export default function Calendar() {
     .flatMap((date) => eventsByDate[date])
   const monthInstalls = monthEvents.filter((event) => event.kind === 'install')
   const monthVisits = monthEvents.filter((event) => event.kind === 'visit')
+  const monthWarehouse = monthEvents.filter((event) => event.kind === 'warehouse')
 
   const shiftMonth = (delta) =>
     setMonth(({ year: y, monthIndex: m }) => {
@@ -120,6 +132,7 @@ export default function Calendar() {
           <div className="calendar-legend" aria-hidden="true">
             <span className="calendar-legend-item"><span className="calendar-swatch calendar-swatch-visit" />First visit</span>
             <span className="calendar-legend-item"><span className="calendar-swatch calendar-swatch-install" />Cabinet install</span>
+            <span className="calendar-legend-item"><span className="calendar-swatch calendar-swatch-warehouse" />Supplier warehouse visit</span>
           </div>
 
           {error && <p className="error">{error}</p>}
@@ -162,6 +175,7 @@ export default function Calendar() {
               {[
                 { title: 'Cabinet installs', tone: 'installs', items: monthInstalls, empty: 'No cabinet installs this month.' },
                 { title: 'First visits', tone: 'visits', items: monthVisits, empty: 'No first visits this month.' },
+                { title: 'Supplier warehouse visits', tone: 'warehouse', items: monthWarehouse, empty: 'No supplier warehouse visits this month.' },
               ].map((box) => (
                 <section key={box.title} className={`calendar-agenda calendar-agenda-${box.tone}`} aria-label={box.title}>
                   <h3 className="calendar-agenda-title">{box.title}</h3>
