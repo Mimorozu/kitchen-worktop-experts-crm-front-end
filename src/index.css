@@ -3077,6 +3077,8 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .mini-cal-dot-install { background: #f28c28; }
 .mini-cal-legend { display: flex; gap: 0.9rem; margin-top: 0.5rem; font-size: 0.72rem; color: var(--text-muted); }
 
+/* Lead page: received date sits under the reference number */
+.reference-received { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.15rem; }
 /* Warehouse Visit: blue lead status, calendar entries and dots */
 .status-warehouse-visit { background: rgba(59, 130, 246, 0.16); color: #93c5fd; }
 .status-warehouse-visit-fill { background: #3b82f6; }
