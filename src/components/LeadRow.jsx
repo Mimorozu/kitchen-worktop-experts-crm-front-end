@@ -48,7 +48,7 @@ export default function LeadRow({ lead, onOpen, children, details, hideStatus = 
         <td>
           {/* A new lead shows its age in days in the blue pill, instead of the word New */}
           <span className={`status-badge status-${lead.status.toLowerCase().replace(/\s+/g, '-')}`}>
-            {lead.status === 'New' ? ageLabel(lead.createdAt) : lead.status === 'Warehouse Visit' ? `Warehouse Visit · ${countdownLabel(dayOf(lead.warehouseVisitDate))}` : lead.status}
+            {lead.status === 'New' ? ageLabel(lead.createdAt) : lead.status === 'Warehouse Visit Booked' ? `Warehouse Visit Booked · ${countdownLabel(dayOf(lead.warehouseVisitDate))}` : lead.status}
           </span>
         </td>
       )}
