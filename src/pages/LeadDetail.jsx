@@ -242,6 +242,9 @@ export default function LeadDetail() {
             {lead.referenceNumber && (
               <div className="reference-number">Ref #{lead.referenceNumber}</div>
             )}
+            <div className="reference-received">
+              Received {new Date(lead.createdAt).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}{lead.userId === null ? ' · from website' : lead.userId ? ' · added in CRM' : ''}
+            </div>
           </div>
           <div className="detail-header-actions">
             <span className={`status-badge status-${form.status.toLowerCase().replace(/\s+/g, "-")}`}>
@@ -265,13 +268,6 @@ export default function LeadDetail() {
 
         <h2 className="form-section-title">Customer Details</h2>
         <div className="form-grid">
-        <div className="form-group">
-          <label>Received</label>
-          <input
-            disabled
-            value={`${new Date(lead.createdAt).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}${lead.userId === null ? ' · from website' : lead.userId ? ' · added in CRM' : ''}`}
-          />
-        </div>
         <div className="form-group">
           <label>Name</label>
           <input name="name" value={form.name} onChange={handleChange} onBlur={handleFieldBlur} />

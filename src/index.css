@@ -3070,3 +3070,6 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .mini-cal-dot-visit { background: #22c55e; }
 .mini-cal-dot-install { background: #f28c28; }
 .mini-cal-legend { display: flex; gap: 0.9rem; margin-top: 0.5rem; font-size: 0.72rem; color: var(--text-muted); }
+
+/* Lead page: received date sits under the reference number */
+.reference-received { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.15rem; }
