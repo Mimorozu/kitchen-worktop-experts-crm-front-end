@@ -105,6 +105,7 @@ export default function Calendar() {
     .flatMap((date) => eventsByDate[date])
   const monthInstalls = monthEvents.filter((event) => event.kind === 'install')
   const monthVisits = monthEvents.filter((event) => event.kind === 'visit')
+  const monthWarehouse = monthEvents.filter((event) => event.kind === 'warehouse')
 
   const shiftMonth = (delta) =>
     setMonth(({ year: y, monthIndex: m }) => {
@@ -174,6 +175,7 @@ export default function Calendar() {
               {[
                 { title: 'Cabinet installs', tone: 'installs', items: monthInstalls, empty: 'No cabinet installs this month.' },
                 { title: 'First visits', tone: 'visits', items: monthVisits, empty: 'No first visits this month.' },
+                { title: 'Supplier warehouse visits', tone: 'warehouse', items: monthWarehouse, empty: 'No supplier warehouse visits this month.' },
               ].map((box) => (
                 <section key={box.title} className={`calendar-agenda calendar-agenda-${box.tone}`} aria-label={box.title}>
                   <h3 className="calendar-agenda-title">{box.title}</h3>
