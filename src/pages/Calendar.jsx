@@ -10,7 +10,7 @@ import { todayISO, dayOf } from '../utils/leads'
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 const pad = (n) => String(n).padStart(2, '0')
 const isoOf = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`
-const KIND_LABEL = { visit: 'First visit', install: 'Cabinet install' }
+const KIND_LABEL = { visit: 'First visit', install: 'Cabinet install', warehouse: 'Supplier warehouse visit' }
 
 // Month grid of first visits (leads) and cabinet installs (jobs), Monday first
 export default function Calendar() {
@@ -59,6 +59,17 @@ export default function Calendar() {
         postcode: lead.postcode,
         date: dayOf(lead.firstVisitDate),
         time: lead.firstVisitTime,
+        path: `/leads/${lead.id}`,
+      })
+    }
+    // Supplier warehouse visits, shown in blue
+    for (const lead of leads) {
+      add(dayOf(lead.warehouseVisitDate), {
+        key: `warehouse-${lead.id}`,
+        kind: 'warehouse',
+        name: lead.name,
+        postcode: lead.postcode,
+        date: dayOf(lead.warehouseVisitDate),
         path: `/leads/${lead.id}`,
       })
     }
@@ -120,6 +131,7 @@ export default function Calendar() {
           <div className="calendar-legend" aria-hidden="true">
             <span className="calendar-legend-item"><span className="calendar-swatch calendar-swatch-visit" />First visit</span>
             <span className="calendar-legend-item"><span className="calendar-swatch calendar-swatch-install" />Cabinet install</span>
+            <span className="calendar-legend-item"><span className="calendar-swatch calendar-swatch-warehouse" />Supplier warehouse visit</span>
           </div>
 
           {error && <p className="error">{error}</p>}

@@ -1,5 +1,5 @@
 // Lead statuses. A lead stops at Converted; from then on it is a job.
-export const STATUSES = ['New', 'First Visit Booked', 'Quoted', 'Converted', 'Lost']
+export const STATUSES = ['New', 'First Visit Booked', 'Warehouse Visit', 'Quoted', 'Converted', 'Lost']
 
 // Job statuses, used on the Jobs page and job detail
 export const JOB_STATUSES = ['Booked', 'Templated', 'Invoiced']

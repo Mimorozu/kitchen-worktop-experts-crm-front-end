@@ -38,10 +38,11 @@ export default function MiniCalendar({ highlightDate }) {
     const map = {}
     const add = (date, kind, name) => {
       if (!date) return
-      const entry = (map[date] ||= { visits: [], installs: [] })
+      const entry = (map[date] ||= { visits: [], installs: [], warehouse: [] })
       entry[kind].push(name)
     }
     leads.forEach((l) => add(dayOf(l.firstVisitDate), 'visits', l.name))
+    leads.forEach((l) => add(dayOf(l.warehouseVisitDate), 'warehouse', l.name))
     jobs.forEach((j) => add(j.cabinetInstallDate, 'installs', j.name))
     return map
   }, [leads, jobs])
@@ -80,7 +81,7 @@ export default function MiniCalendar({ highlightDate }) {
             const iso = isoOf(year, monthIndex, day)
             const entry = byDate[iso]
             const titles = entry
-              ? [...entry.visits.map((n) => `First visit: ${n}`), ...entry.installs.map((n) => `Cabinet install: ${n}`)].join('\n')
+              ? [...entry.visits.map((n) => `First visit: ${n}`), ...entry.warehouse.map((n) => `Supplier warehouse visit: ${n}`), ...entry.installs.map((n) => `Cabinet install: ${n}`)].join('\n')
               : undefined
             const classes = ['mini-cal-cell']
             if (iso === today) classes.push('mini-cal-today')
@@ -91,6 +92,7 @@ export default function MiniCalendar({ highlightDate }) {
                 {entry && (
                   <span className="mini-cal-dots">
                     {entry.visits.length > 0 && <span className="mini-cal-dot mini-cal-dot-visit" />}
+                    {entry.warehouse.length > 0 && <span className="mini-cal-dot mini-cal-dot-warehouse" />}
                     {entry.installs.length > 0 && <span className="mini-cal-dot mini-cal-dot-install" />}
                   </span>
                 )}
@@ -102,6 +104,7 @@ export default function MiniCalendar({ highlightDate }) {
 
       <div className="mini-cal-legend">
         <span><span className="mini-cal-dot mini-cal-dot-visit" /> First visit</span>
+        <span><span className="mini-cal-dot mini-cal-dot-warehouse" /> Warehouse visit</span>
         <span><span className="mini-cal-dot mini-cal-dot-install" /> Cabinet install</span>
       </div>
     </section>

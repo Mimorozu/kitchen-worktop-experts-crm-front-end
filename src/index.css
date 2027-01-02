@@ -3070,3 +3070,11 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .mini-cal-dot-visit { background: #22c55e; }
 .mini-cal-dot-install { background: #f28c28; }
 .mini-cal-legend { display: flex; gap: 0.9rem; margin-top: 0.5rem; font-size: 0.72rem; color: var(--text-muted); }
+
+/* Warehouse Visit: blue lead status, calendar entries and dots */
+.status-warehouse-visit { background: rgba(59, 130, 246, 0.16); color: #93c5fd; }
+.status-warehouse-visit-fill { background: #3b82f6; }
+.calendar-visit-warehouse { background: rgba(59, 130, 246, 0.18); border-color: rgba(59, 130, 246, 0.45); border-left-color: #3b82f6; }
+.calendar-visit-warehouse:hover { background: rgba(59, 130, 246, 0.3); }
+.calendar-swatch-warehouse { background: #3b82f6; }
+.mini-cal-dot-warehouse { background: #3b82f6; }
