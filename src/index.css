@@ -600,6 +600,12 @@ body {
   color: #2ea06e;
 }
 
+/* Supplier warehouse visits box: blue heading and dates */
+.calendar-agenda-warehouse .calendar-agenda-title,
+.calendar-agenda-warehouse .calendar-agenda-date {
+  color: #3b82f6;
+}
+
 /* First visits box: amber heading and dates */
 .calendar-agenda-visits .calendar-agenda-title,
 .calendar-agenda-visits .calendar-agenda-date {
