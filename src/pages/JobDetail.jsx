@@ -123,7 +123,7 @@ export default function JobDetail() {
                 </div>
               </div>
               <div className="job-header-side">
-                {job.status !== 'Booked' && <span className={statusClass(job.status)}>{job.status}</span>}
+                {job.status !== 'Booked' && job.status !== 'Templated' && <span className={statusClass(job.status)}>{job.status}</span>}
                 <div className="job-header-facts">
               <div className="form-group">
                   <label>Quote value</label>
